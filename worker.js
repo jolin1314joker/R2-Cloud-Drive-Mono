@@ -410,13 +410,11 @@ function renderHTML(content, title = 'R2 云盘') {
     font-feature-settings: "liga";
   }
 
-  /* ── 顶部氛围页头（直接悬浮于蓝色天空之上，无硬分割线） ── */
+  /* ── 顶部氛围页头（全宽流式铺展，直接悬浮于蓝色天空之上） ── */
   .app-bar {
     z-index: 100;
-    height: 70px;
+    height: 68px;
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
     padding: 0 24px;
     display: flex;
     align-items: center;
@@ -523,16 +521,14 @@ function renderHTML(content, title = 'R2 云盘') {
     mix-blend-mode: normal;
   }
 
-  /* ── 主体布局（居中呼吸感 2 列，所有容器声明 min-width: 0 防撑破） ── */
+  /* ── 主体布局（全宽流式自适应，侧边栏贴左、内容区随窗口缩放） ── */
   .layout {
     display: flex;
     flex: 1;
     min-height: 0;
     min-width: 0;
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 6px 24px 16px;
+    padding: 4px 24px 20px;
     gap: 18px;
   }
 
@@ -1026,7 +1022,9 @@ function renderHTML(content, title = 'R2 云盘') {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 72px 24px;
+    flex: 1;
+    min-height: 360px;
+    padding: 64px 24px;
     gap: 12px;
     background: var(--surface-card);
     border: 1px solid var(--border-card);
