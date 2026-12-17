@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
-  "versionCode": 130,
+  "version": "1.4.0",
+  "versionCode": 140,
   "releaseDate": "2026-12-17",
-  "releaseNotes": "全新极简单色调氛围美学 UI 重构（95/5 单色克制版），原生支持浅色·晨雾 / 浅色·暮光 / 深色·午夜三套单色氛围主题切换、扁平大圆角独立卡片、极性反转高对比胶囊主锚点与弹性微动效。",
+  "releaseNotes": "安全加固（防爆破限流、常量时间密码比对、安全响应头）、性能优化（零外链内联 SVG 图标、CSS/JS 强缓存分离、无刷新 SPA 目录切换）、全新重绘单色云盘 Logo，以及组件/壁纸透明度调节、移动端底部胶囊导航、统一排序、自定义单色弹窗、全局拖放与文件夹上传、搜索与类型筛选、图片缩略图与预览切换、前端多选打包 ZIP、音视频断点续播、Markdown 与本地二维码分享。",
   "downloadUrl": "https://github.com/jolin1314joker/R2-Cloud-Drive-Mono"
 }

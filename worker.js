@@ -129,1781 +129,99 @@ function jsAttr(source = '') {
   return escapeAttr(source);
 }
 
+const ASSET_VERSION = '1.4.0';
+
+const SVG_ICON_PATHS = {
+  add: '<path d="M12 5v14M5 12h14"/>',
+  arrow_back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  article: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  audio_file: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  broken_image: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m2 2 20 20M10.41 10.41a2 2 0 1 1-2.83-2.83"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  check_circle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  chevron_left: '<path d="m15 18-6-6 6-6"/>',
+  chevron_right: '<path d="m9 18 6-6-6-6"/>',
+  cleaning_services: '<path d="m16 22-1-4M19 13.99a1 1 0 0 0 1-1v-1.99a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v4a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1Z"/><path d="M5 14h14l1.97 6.76A1 1 0 0 1 20 22H4a1 1 0 0 1-.97-1.24Z"/>',
+  close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  cloud_upload: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9M16 16l-4-4-4 4"/>',
+  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  content_copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  content_cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',
+  content_paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  create_new_folder: '<path d="M12 10v6M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  dark_mode: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  delete_forever: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="m10 11 4 4m0-4-4 4"/>',
+  delete_outline: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  description: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  downloading: '<circle cx="12" cy="12" r="10"/><path d="M12 8v8m-4-4 4 4 4-4"/>',
+  drive_file_rename_outline: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  folder_open: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+  folder_shared: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="12" cy="12" r="2"/><path d="M15.5 17a3.5 3.5 0 0 0-7 0"/>',
+  folder_zip: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6m-1-4h2m-2 3h2"/>',
+  grid_view: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  hide_image: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m2 2 20 20"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/>',
+  hourglass_empty: '<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+  hub: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="5" cy="5" r="2"/><path d="m14.12 9.88 3.47-3.47M6.41 17.59l3.47-3.47M14.12 14.12l3.47 3.47M6.41 6.41l3.47 3.47"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  insert_drive_file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  ios_share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  link_off: '<path d="M9 17H7A5 5 0 0 1 7 7M15 7h2a5 5 0 0 1 4 8M8 12h4M2 2l20 20"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  more_vert: '<circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+  movie: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20M2 8h5M2 16h5M17 8h5M17 16h5"/>',
+  network_check: '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+  palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9Z"/>',
+  qr_code: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h7"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5"/>',
+  restart_alt: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  select_all: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m9 12 2 2 4-4"/>',
+  slideshow: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8l5 3-5 3Z"/>',
+  storage: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>',
+  sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"/>',
+  table_chart: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  unfold_more: '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  upload_file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/>',
+  view_list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  visibility: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  wb_sunny: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-15.66 5.66-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  wb_twilight: '<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/>'
+};
+
+function renderSvgIconHtml(name) {
+  const paths = SVG_ICON_PATHS[name] || SVG_ICON_PATHS.insert_drive_file;
+  return '<svg class="mono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+}
+
+function hydrateMaterialIcons(html) {
+  return html.replace(/<span class="material-icons-round([^"]*)"([^>]*)>([a-z0-9_]+)<\/span>/g, function(_, cls, attrs, iconName) {
+    return '<span class="material-icons-round' + cls + '"' + attrs + ' data-icon="' + iconName + '">' + renderSvgIconHtml(iconName) + '</span>';
+  });
+}
+
 function renderLogoIcon(iconUrl = '', fallbackIcon = 'cloud') {
   const url = String(iconUrl || '').trim();
   if (url) {
     return `<div class="logo-icon logo-icon-custom"><img src="${escapeAttr(url)}" alt=""></div>`;
   }
+  if (fallbackIcon === 'cloud') {
+    return `<div class="logo-icon logo-icon-brand" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="monoLogoBg" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1E2B4D"/><stop offset="55%" stop-color="#0F1526"/><stop offset="100%" stop-color="#090C14"/></linearGradient><linearGradient id="monoLogoRim" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9CB9FF" stop-opacity="0.55"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/></linearGradient><linearGradient id="monoCloudFill" x1="12" y1="11" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C9D9FF"/></linearGradient></defs><rect x="0.75" y="0.75" width="38.5" height="38.5" rx="12.25" fill="url(#monoLogoBg)" stroke="url(#monoLogoRim)" stroke-width="1.5"/><path d="M13.5 26.5H27.2C29.85 26.5 32 24.38 32 21.76C32 19.35 30.18 17.36 27.83 17.07C27.08 13.59 23.98 11 20.25 11C16.12 11 12.74 14.2 12.51 18.24C10.02 18.67 8.15 20.82 8.15 23.42C8.15 25.13 9.52 26.5 11.23 26.5H13.5Z" fill="url(#monoCloudFill)"/><rect x="13.5" y="29.2" width="13" height="2.2" rx="1.1" fill="#7CA2FA" fill-opacity="0.9"/></svg></div>`;
+  }
   return `<div class="logo-icon"><span class="material-icons-round">${fallbackIcon}</span></div>`;
 }
 
-function renderHTML(content, title = 'R2 云盘') {
-  return `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<script>
-(function(){
-  try {
-    var saved = localStorage.getItem('monoTheme');
-    if (!saved) {
-      var legacy = localStorage.getItem('theme');
-      if (legacy === 'dark') saved = 'midnight';
-    }
-    var m = document.querySelector('meta[name="color-scheme"]');
-    var h = document.documentElement;
-    if (saved === 'midnight') {
-      h.setAttribute('data-theme', 'dark');
-      h.removeAttribute('data-sky');
-      if (m) m.content = 'dark';
-    } else if (saved === 'twilight') {
-      h.removeAttribute('data-theme');
-      h.setAttribute('data-sky', 'twilight');
-      if (m) m.content = 'light';
-    } else if (saved === 'mist') {
-      h.removeAttribute('data-theme');
-      h.removeAttribute('data-sky');
-      if (m) m.content = 'light';
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      h.setAttribute('data-theme', 'dark');
-      if (m) m.content = 'light dark';
-    }
-    var co = parseInt(localStorage.getItem('uiCardOpacity'), 10);
-    if (!isNaN(co) && co >= 20 && co <= 100) {
-      h.style.setProperty('--ui-card-alpha', (co / 100).toFixed(2));
-      h.style.setProperty('--ui-card-blur', co < 96 ? '12px' : '0px');
-    }
-    var bv = parseInt(localStorage.getItem('uiBgVeil'), 10);
-    if (!isNaN(bv) && bv >= 0 && bv <= 85) {
-      h.style.setProperty('--bg-veil-alpha', (bv / 100).toFixed(2));
-    }
-  } catch (e) {}
-})();
-</script>
-<title>${title}</title>
-<link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/round.css" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+const APP_CSS = "\r\n  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }\r\n\r\n  /* ══════════════════════════════════════════════════════════════\r\n     极简单色调氛围美学（95/5 单色克制 · 浅/深三主题全端通用版）\r\n     ══════════════════════════════════════════════════════════════ */\r\n  :root {\r\n    color-scheme: light dark;\r\n\r\n    /* ── 几何与弹簧动效常量 ── */\r\n    --radius-outer: 28px;\r\n    --radius-card: 22px;\r\n    --radius-inner: 14px;\r\n    --radius-pill: 9999px;\r\n\r\n    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);\r\n    --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);\r\n    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);\r\n\r\n    --font-display: -apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Inter\", \"PingFang SC\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif;\r\n    --font-body: -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Inter\", \"PingFang SC\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif;\r\n\r\n    /* ── 主题 1：浅色 · 晨雾蓝灰（默认） ── */\r\n    --bg-base: #F2F4F8;\r\n    --bg-atmosphere:\r\n      radial-gradient(120% 50% at 50% -8%, rgba(92, 138, 166, 0.86) 0%, rgba(132, 162, 188, 0.48) 38%, rgba(164, 180, 214, 0.18) 66%, transparent 100%),\r\n      linear-gradient(180deg, #6C94AC 0%, #9BB5C9 22%, #E9EEF6 58%, #F2F4F8 100%);\r\n\r\n    --text-sky-primary: #FFFFFF;\r\n    --text-sky-secondary: rgba(255, 255, 255, 0.82);\r\n\r\n    --card-rgb: 255, 255, 255;\r\n    --veil-rgb: 242, 244, 248;\r\n    --ui-card-alpha: 0.92;\r\n    --ui-card-blur: 0px;\r\n    --bg-veil-alpha: 0;\r\n\r\n    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));\r\n    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));\r\n    --surface-modal: #FFFFFF;\r\n    --surface-acrylic: rgba(255, 255, 255, 0.76);\r\n    --surface-subtle: #F4F6FA;\r\n    --surface-hover: rgba(15, 23, 42, 0.045);\r\n    --surface-active: rgba(15, 23, 42, 0.08);\r\n    --surface-sky-btn: rgba(255, 255, 255, 0.20);\r\n    --surface-sky-btn-hover: rgba(255, 255, 255, 0.30);\r\n\r\n    --border-card: rgba(15, 23, 42, 0.07);\r\n    --border-light: rgba(255, 255, 255, 0.78);\r\n    --border-sky: rgba(255, 255, 255, 0.24);\r\n\r\n    --text-primary: #0F141E;\r\n    --text-secondary: #525B6B;\r\n    --text-muted: #848E9F;\r\n\r\n    /* 单一冷蓝点缀（仅用于进度、激活态微光、聚焦框） */\r\n    --accent-mono: #3B6CE6;\r\n    --accent-mono-light: #7CA2FA;\r\n    --accent-mono-soft: rgba(59, 108, 230, 0.10);\r\n\r\n    /* 全屏唯一高对比视觉锚点：纯炭黑胶囊 */\r\n    --cta-bg: #0B0D12;\r\n    --cta-bg-hover: #1D2230;\r\n    --cta-text: #FFFFFF;\r\n    --cta-text-muted: rgba(255, 255, 255, 0.58);\r\n    --cta-shadow: 0 10px 24px -8px rgba(11, 13, 18, 0.34);\r\n\r\n    --shadow-card: 0 8px 28px -10px rgba(24, 42, 74, 0.08), 0 1px 2px rgba(24, 42, 74, 0.04);\r\n    --shadow-card-hover: 0 14px 34px -10px rgba(24, 42, 74, 0.13);\r\n    --shadow-modal: 0 24px 64px -16px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);\r\n\r\n    /* 极克制低饱和状态色（仅用于表单报错/删除确认等极端必要场景） */\r\n    --danger-muted: #C2414B;\r\n    --danger-soft: rgba(194, 65, 75, 0.10);\r\n\r\n    /* 滚动条变量 */\r\n    --scrollbar-thumb: rgba(82, 91, 107, 0.34);\r\n    --scrollbar-track: transparent;\r\n\r\n    /* 兼容旧变量别名 */\r\n    --primary: var(--accent-mono);\r\n    --primary-light: var(--accent-mono-soft);\r\n    --primary-dark: var(--accent-mono);\r\n    --surface: var(--surface-card);\r\n    --background: var(--bg-base);\r\n    --on-surface: var(--text-primary);\r\n    --on-surface-variant: var(--text-secondary);\r\n    --outline: var(--border-card);\r\n    --error: var(--danger-muted);\r\n    --success: var(--accent-mono);\r\n    --warning: var(--text-secondary);\r\n    --shadow-1: var(--shadow-card);\r\n    --shadow-2: var(--shadow-card-hover);\r\n    --shadow-3: var(--shadow-modal);\r\n    --radius-s: 10px;\r\n    --radius-m: 14px;\r\n    --radius-l: 22px;\r\n    --radius-xl: 9999px;\r\n  }\r\n\r\n  :root:has(> head > meta[name=\"color-scheme\"][content=\"dark\"]) { color-scheme: dark; }\r\n  :root:has(> head > meta[name=\"color-scheme\"][content=\"light\"]) { color-scheme: light; }\r\n\r\n  /* ── 主题 2：浅色 · 暮光深钴 ── */\r\n  html[data-sky=\"twilight\"]:not([data-theme=\"dark\"]) {\r\n    --bg-base: #F3F5FA;\r\n    --bg-atmosphere:\r\n      radial-gradient(115% 46% at 50% -10%, #050814 0%, #101B42 32%, rgba(72, 106, 218, 0.68) 62%, transparent 100%),\r\n      linear-gradient(180deg, #060914 0%, #18275A 20%, #7F9BEE 50%, #EFF2FA 76%, #F3F5FA 100%);\r\n    --text-sky-primary: #F7F9FF;\r\n    --text-sky-secondary: #9BB0E3;\r\n    --surface-sky-btn: rgba(255, 255, 255, 0.14);\r\n    --surface-sky-btn-hover: rgba(255, 255, 255, 0.24);\r\n    --border-sky: rgba(255, 255, 255, 0.18);\r\n  }\r\n\r\n  /* ── 主题 3：深色 · 午夜靛蓝 ── */\r\n  .dark,\r\n  html[data-theme=\"dark\"] {\r\n    --bg-base: #070910;\r\n    --bg-atmosphere:\r\n      radial-gradient(112% 48% at 50% -12%, rgba(56, 97, 232, 0.40) 0%, rgba(28, 48, 118, 0.22) 42%, transparent 78%),\r\n      linear-gradient(180deg, #090E1F 0%, #0A0E1B 34%, #070910 100%);\r\n\r\n    --text-sky-primary: #F5F7FF;\r\n    --text-sky-secondary: #7F91BD;\r\n\r\n    --card-rgb: 17, 22, 37;\r\n    --veil-rgb: 7, 9, 16;\r\n\r\n    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));\r\n    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));\r\n    --surface-modal: #111625;\r\n    --surface-acrylic: rgba(22, 29, 48, 0.78);\r\n    --surface-subtle: #171E31;\r\n    --surface-hover: rgba(243, 246, 252, 0.06);\r\n    --surface-active: rgba(243, 246, 252, 0.10);\r\n    --surface-sky-btn: rgba(255, 255, 255, 0.10);\r\n    --surface-sky-btn-hover: rgba(255, 255, 255, 0.18);\r\n\r\n    --border-card: rgba(255, 255, 255, 0.08);\r\n    --border-light: rgba(255, 255, 255, 0.14);\r\n    --border-sky: rgba(255, 255, 255, 0.12);\r\n\r\n    --text-primary: #F3F6FC;\r\n    --text-secondary: #98A4BF;\r\n    --text-muted: #697592;\r\n\r\n    --accent-mono: #6B97FF;\r\n    --accent-mono-light: #9CB9FF;\r\n    --accent-mono-soft: rgba(107, 151, 255, 0.16);\r\n\r\n    /* 极性反转：珍珠白实心胶囊 */\r\n    --cta-bg: #F4F6FB;\r\n    --cta-bg-hover: #FFFFFF;\r\n    --cta-text: #090C14;\r\n    --cta-text-muted: rgba(9, 12, 20, 0.56);\r\n    --cta-shadow: 0 10px 26px -8px rgba(244, 246, 251, 0.22);\r\n\r\n    --shadow-card: 0 8px 28px -8px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.07);\r\n    --shadow-card-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);\r\n    --shadow-modal: 0 28px 72px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);\r\n\r\n    --danger-muted: #E07A82;\r\n    --danger-soft: rgba(224, 122, 130, 0.14);\r\n\r\n    --scrollbar-thumb: rgba(152, 164, 191, 0.32);\r\n    --scrollbar-track: transparent;\r\n  }\r\n\r\n  /* ── 现代滚动条（含 WebKit 回退） ── */\r\n  * {\r\n    scrollbar-width: thin;\r\n    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);\r\n  }\r\n  @supports not (scrollbar-color: auto) {\r\n    * { scrollbar-width: auto; }\r\n    *::-webkit-scrollbar { width: 8px; height: 8px; }\r\n    *::-webkit-scrollbar-track { background: var(--scrollbar-track); }\r\n    *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }\r\n  }\r\n\r\n  html, body { height: 100dvh; overflow: hidden; }\r\n  body {\r\n    font-family: var(--font-body);\r\n    background-color: var(--bg-base);\r\n    color: var(--text-primary);\r\n    height: 100dvh;\r\n    overflow: hidden;\r\n    display: flex;\r\n    flex-direction: column;\r\n    position: relative;\r\n    -webkit-font-smoothing: antialiased;\r\n    -moz-osx-font-smoothing: grayscale;\r\n  }\r\n\r\n  /* 顶部蓝色氛围渐变天空画布（固定底层，零滚动卡顿） */\r\n  body::before {\r\n    content: '';\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: 0;\r\n    pointer-events: none;\r\n    background: var(--bg-atmosphere);\r\n    transition: opacity .35s var(--ease-smooth);\r\n  }\r\n  body.has-custom-bg::before {\r\n    background:\r\n      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),\r\n      var(--drive-bg-image) center / cover no-repeat;\r\n  }\r\n  html[data-theme=\"dark\"] body.has-custom-bg::before {\r\n    background:\r\n      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),\r\n      var(--drive-bg-image) center / cover no-repeat;\r\n  }\r\n\r\n  .app-bar, .layout, body > main, .login-wrap, .foot-bar {\r\n    position: relative;\r\n    z-index: 1;\r\n  }\r\n\r\n  /* Material Icons Round */\r\n  .material-icons-round {\r\n    font-family: \"Material Icons Round\";\r\n    font-weight: normal;\r\n    font-style: normal;\r\n    font-size: 22px;\r\n    line-height: 1;\r\n    letter-spacing: normal;\r\n    text-transform: none;\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    white-space: nowrap;\r\n    word-wrap: normal;\r\n    direction: ltr;\r\n    flex-shrink: 0;\r\n    vertical-align: middle;\r\n    overflow: hidden;\r\n    -webkit-font-smoothing: antialiased;\r\n    text-rendering: optimizeLegibility;\r\n    -moz-osx-font-smoothing: grayscale;\r\n    font-feature-settings: \"liga\";\r\n  }\r\n\r\n  /* ── 顶部氛围页头（全宽流式铺展，直接悬浮于蓝色天空之上） ── */\r\n  .app-bar {\r\n    z-index: 100;\r\n    height: 68px;\r\n    width: 100%;\r\n    padding: 0 24px;\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 14px;\r\n    background: transparent;\r\n    border-bottom: none;\r\n    box-shadow: none;\r\n    flex-shrink: 0;\r\n  }\r\n  .app-bar-logo {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 12px;\r\n    text-decoration: none;\r\n    color: var(--text-sky-primary);\r\n    min-width: 0;\r\n  }\r\n  .logo-icon {\r\n    width: 40px;\r\n    height: 40px;\r\n    background: var(--surface-sky-btn);\r\n    backdrop-filter: blur(12px) saturate(140%);\r\n    -webkit-backdrop-filter: blur(12px) saturate(140%);\r\n    border: 1px solid var(--border-sky);\r\n    border-radius: 14px;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    color: var(--text-sky-primary);\r\n    font-size: 20px;\r\n    overflow: hidden;\r\n    flex-shrink: 0;\r\n    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.16);\r\n  }\r\n  .logo-icon .material-icons-round { font-size: inherit; }\r\n  .logo-icon-custom { background: rgba(255, 255, 255, 0.16); border-color: var(--border-sky); }\r\n  .logo-icon-custom img { width: 100%; height: 100%; display: block; object-fit: cover; }\r\n\r\n  .app-bar-title {\r\n    font-family: var(--font-display);\r\n    font-size: 21px;\r\n    font-weight: 600;\r\n    letter-spacing: -0.025em;\r\n    color: var(--text-sky-primary);\r\n    text-shadow: 0 1px 10px rgba(15, 23, 42, 0.14);\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n  }\r\n  .app-bar-spacer { flex: 1; min-width: 8px; }\r\n  .app-bar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }\r\n\r\n  /* ── 圆形图标按钮（默认 & 天空轻亚克力变体） ── */\r\n  .icon-btn {\r\n    width: 38px;\r\n    height: 38px;\r\n    border: 1px solid transparent;\r\n    background: transparent;\r\n    cursor: pointer;\r\n    border-radius: var(--radius-pill);\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    color: var(--text-secondary);\r\n    transition: background .18s var(--ease-smooth), color .18s var(--ease-smooth), transform .22s var(--ease-spring), border-color .18s;\r\n    position: relative;\r\n    flex-shrink: 0;\r\n  }\r\n  .icon-btn:hover { background: var(--surface-hover); color: var(--text-primary); }\r\n  .icon-btn:active { transform: scale(0.92); background: var(--surface-active); }\r\n  .icon-btn .material-icons-round { font-size: 20px; }\r\n\r\n  /* 顶部天空上的圆形快捷按钮：轻量亚克力半透明 */\r\n  .app-bar-actions .icon-btn,\r\n  .login-theme-toggle {\r\n    background: var(--surface-sky-btn);\r\n    backdrop-filter: blur(12px) saturate(140%);\r\n    -webkit-backdrop-filter: blur(12px) saturate(140%);\r\n    border: 1px solid var(--border-sky);\r\n    color: var(--text-sky-primary);\r\n  }\r\n  .app-bar-actions .icon-btn:hover,\r\n  .login-theme-toggle:hover {\r\n    background: var(--surface-sky-btn-hover);\r\n    color: var(--text-sky-primary);\r\n    transform: translateY(-1px);\r\n  }\r\n  .app-bar-actions .icon-btn:active,\r\n  .login-theme-toggle:active {\r\n    transform: scale(0.94);\r\n  }\r\n\r\n  /* 主题切换 View Transitions 圆形涟漪 */\r\n  .theme-ripple {\r\n    position: fixed; left: 0; top: 0; z-index: 10000;\r\n    width: 1px; height: 1px; border-radius: 50%;\r\n    pointer-events: none; transform: translate(-50%, -50%) scale(0);\r\n    transition: transform .52s var(--ease-expo);\r\n    will-change: transform;\r\n  }\r\n  ::view-transition-old(root),\r\n  ::view-transition-new(root) {\r\n    animation: none;\r\n    mix-blend-mode: normal;\r\n  }\r\n\r\n  /* ── 主体布局（全宽流式自适应，侧边栏贴左、内容区随窗口缩放） ── */\r\n  .layout {\r\n    display: flex;\r\n    flex: 1;\r\n    min-height: 0;\r\n    min-width: 0;\r\n    width: 100%;\r\n    padding: 4px 24px 20px;\r\n    gap: 18px;\r\n  }\r\n\r\n  /* ── 独立侧边栏大圆角卡片 ── */\r\n  .sidebar {\r\n    width: 244px;\r\n    flex-shrink: 0;\r\n    min-width: 0;\r\n    background: var(--surface-card-soft);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-card);\r\n    box-shadow: var(--shadow-card);\r\n    padding: 14px 10px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    overflow: hidden;\r\n    align-self: stretch;\r\n  }\r\n  .sidebar-section { padding: 4px 0; display: flex; flex-direction: column; gap: 4px; }\r\n  .sidebar-label {\r\n    font-family: var(--font-display);\r\n    font-size: 11px;\r\n    font-weight: 600;\r\n    color: var(--text-muted);\r\n    letter-spacing: 0.06em;\r\n    text-transform: uppercase;\r\n    padding: 8px 14px 4px;\r\n  }\r\n  .sidebar-item {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 11px;\r\n    padding: 0 14px;\r\n    height: 40px;\r\n    cursor: pointer;\r\n    border-radius: var(--radius-pill);\r\n    border: none;\r\n    background: transparent;\r\n    color: var(--text-secondary);\r\n    transition: background .18s var(--ease-smooth), color .18s var(--ease-smooth), transform .22s var(--ease-spring);\r\n    text-decoration: none;\r\n    font-size: 14px;\r\n    font-family: var(--font-body);\r\n    font-weight: 500;\r\n    width: 100%;\r\n    text-align: left;\r\n  }\r\n  .sidebar-item:hover { background: var(--surface-hover); color: var(--text-primary); }\r\n  .sidebar-item:active { transform: scale(0.97); }\r\n  /* 激活导航：纯黑 / 珍珠白高对比实心胶囊 */\r\n  .sidebar-item.active {\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n    font-weight: 600;\r\n    box-shadow: var(--cta-shadow);\r\n  }\r\n  .sidebar-item.active:hover { background: var(--cta-bg-hover); color: var(--cta-text); }\r\n  .sidebar-item.active .material-icons-round { color: var(--cta-text); }\r\n  .sidebar-item .material-icons-round { font-size: 19px; color: var(--text-muted); transition: color .18s; }\r\n  .sidebar-item:hover .material-icons-round { color: var(--text-primary); }\r\n  .sidebar-item.active:hover .material-icons-round { color: var(--cta-text); }\r\n  .sidebar-divider { height: 1px; background: var(--border-card); margin: 10px 10px; }\r\n\r\n  /* ── 主内容区 ── */\r\n  .main {\r\n    flex: 1;\r\n    min-width: 0;\r\n    min-height: 0;\r\n    overflow-x: hidden;\r\n    overflow-y: auto;\r\n    padding: 2px 2px 36px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 14px;\r\n  }\r\n\r\n  /* ── 面包屑导航（轻量独立圆角条） ── */\r\n  .breadcrumb {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 4px;\r\n    flex-wrap: wrap;\r\n    padding: 10px 16px;\r\n    background: var(--surface-card-soft);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 18px;\r\n    box-shadow: var(--shadow-card);\r\n    min-width: 0;\r\n  }\r\n  .breadcrumb-item {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 4px;\r\n    font-family: var(--font-display);\r\n    font-size: 14px;\r\n    min-width: 0;\r\n  }\r\n  .breadcrumb-link {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 6px;\r\n    color: var(--text-secondary);\r\n    text-decoration: none;\r\n    padding: 4px 10px;\r\n    border-radius: var(--radius-pill);\r\n    transition: background .16s, color .16s;\r\n    font-weight: 500;\r\n  }\r\n  .breadcrumb-link:hover { background: var(--surface-hover); color: var(--text-primary); }\r\n  .breadcrumb-current {\r\n    color: var(--text-primary);\r\n    font-weight: 600;\r\n    padding: 4px 10px;\r\n    letter-spacing: -0.015em;\r\n  }\r\n  .breadcrumb-sep { color: var(--text-muted); font-size: 18px; }\r\n\r\n  /* ── 顶部操作工具栏 ── */\r\n  .toolbar {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 10px;\r\n    flex-wrap: wrap;\r\n    min-width: 0;\r\n  }\r\n  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }\r\n\r\n  /* ── 主 CTA 按钮：纯炭黑 / 珍珠白高对比实心胶囊 ── */\r\n  .fab {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    gap: 8px;\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n    border: 1px solid transparent;\r\n    border-radius: var(--radius-pill);\r\n    padding: 0 22px;\r\n    height: 44px;\r\n    cursor: pointer;\r\n    font-family: var(--font-display);\r\n    font-size: 14px;\r\n    font-weight: 600;\r\n    letter-spacing: -0.01em;\r\n    box-shadow: var(--cta-shadow);\r\n    transition: background .18s var(--ease-smooth), transform .24s var(--ease-spring), box-shadow .2s;\r\n    white-space: nowrap;\r\n  }\r\n  .fab:hover { background: var(--cta-bg-hover); transform: translateY(-1px); }\r\n  .fab:active { transform: scale(0.96); }\r\n  .fab:disabled { opacity: .4; cursor: default; transform: none; pointer-events: none; }\r\n  .fab .material-icons-round { font-size: 18px; }\r\n  .fab.is-danger {\r\n    background: var(--danger-muted);\r\n    color: #FFFFFF;\r\n    box-shadow: 0 10px 24px -8px rgba(194, 65, 75, 0.32);\r\n  }\r\n  .fab.is-danger:hover { opacity: .92; }\r\n\r\n  /* ── 次级胶囊按钮 ── */\r\n  .btn-outlined {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    gap: 7px;\r\n    background: var(--surface-card);\r\n    color: var(--text-primary);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-pill);\r\n    padding: 0 18px;\r\n    height: 42px;\r\n    cursor: pointer;\r\n    font-family: var(--font-display);\r\n    font-size: 14px;\r\n    font-weight: 500;\r\n    box-shadow: var(--shadow-card);\r\n    transition: background .18s var(--ease-smooth), border-color .18s, transform .24s var(--ease-spring), box-shadow .18s;\r\n    white-space: nowrap;\r\n  }\r\n  .btn-outlined:hover {\r\n    background: var(--surface-subtle);\r\n    border-color: rgba(59, 108, 230, 0.28);\r\n    transform: translateY(-1px);\r\n  }\r\n  .btn-outlined:active { transform: scale(0.96); }\r\n  .btn-outlined:disabled { opacity: .4; cursor: default; transform: none; pointer-events: none; }\r\n  .btn-outlined .material-icons-round { font-size: 18px; color: var(--text-secondary); }\r\n\r\n  /* ── 视图切换分段胶囊 ── */\r\n  .view-toggle {\r\n    display: inline-flex;\r\n    padding: 3px;\r\n    gap: 2px;\r\n    background: var(--surface-card);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-pill);\r\n    box-shadow: var(--shadow-card);\r\n  }\r\n  .view-toggle-btn {\r\n    width: 38px;\r\n    height: 34px;\r\n    border: none;\r\n    border-radius: var(--radius-pill);\r\n    background: transparent;\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    cursor: pointer;\r\n    color: var(--text-secondary);\r\n    transition: background .18s var(--ease-smooth), color .18s, transform .22s var(--ease-spring);\r\n  }\r\n  .view-toggle-btn:hover { background: var(--surface-hover); color: var(--text-primary); }\r\n  .view-toggle-btn.active {\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n  }\r\n  .view-toggle-btn .material-icons-round { font-size: 19px; }\r\n\r\n  /* ── 横向操作栏（独立圆角卡片） ── */\r\n  .action-bar {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 4px;\r\n    background: var(--surface-card);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 18px;\r\n    padding: 6px 10px;\r\n    min-height: 48px;\r\n    flex-wrap: wrap;\r\n    box-shadow: var(--shadow-card);\r\n    min-width: 0;\r\n  }\r\n  .action-bar:empty { display: none; }\r\n  .action-bar.download-only { display: none; }\r\n  .action-bar.download-only.has-download { display: flex; }\r\n  .action-bar-count {\r\n    font-size: 13px;\r\n    font-weight: 600;\r\n    color: var(--text-secondary);\r\n    padding: 0 8px;\r\n    white-space: nowrap;\r\n    font-variant-numeric: tabular-nums;\r\n  }\r\n  .action-bar-divider {\r\n    width: 1px;\r\n    height: 22px;\r\n    background: var(--border-card);\r\n    margin: 0 4px;\r\n    flex-shrink: 0;\r\n  }\r\n  .action-btn {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 5px;\r\n    padding: 6px 12px;\r\n    border: none;\r\n    background: transparent;\r\n    border-radius: var(--radius-pill);\r\n    cursor: pointer;\r\n    font-family: var(--font-body);\r\n    font-size: 13px;\r\n    font-weight: 500;\r\n    color: var(--text-secondary);\r\n    transition: background .16s var(--ease-smooth), color .16s, transform .2s var(--ease-spring);\r\n    white-space: nowrap;\r\n  }\r\n  .action-btn:hover { background: var(--surface-hover); color: var(--text-primary); }\r\n  .action-btn:active { transform: scale(0.96); }\r\n  .action-btn .material-icons-round { font-size: 17px; }\r\n  .action-btn.danger:hover { color: var(--danger-muted); background: var(--danger-soft); }\r\n  .action-btn:disabled { opacity: .36; cursor: default; pointer-events: none; }\r\n\r\n  /* ── 下载进度条（柔光单色渐变） ── */\r\n  .download-progress {\r\n    display: none;\r\n    align-items: center;\r\n    gap: 10px;\r\n    margin-left: auto;\r\n    min-width: 240px;\r\n    max-width: 520px;\r\n    flex: 1 1 320px;\r\n    padding: 2px 6px;\r\n  }\r\n  .download-progress.open { display: flex; }\r\n  .download-progress .material-icons-round { font-size: 18px; color: var(--accent-mono); flex: 0 0 auto; }\r\n  .download-progress-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }\r\n  .download-progress-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: 12px; }\r\n  .download-progress-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-weight: 600; }\r\n  .download-progress-stats { color: var(--text-secondary); white-space: nowrap; flex: 0 0 auto; font-variant-numeric: tabular-nums; }\r\n  .download-progress-bar { height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: var(--surface-subtle); }\r\n  .download-progress-fill {\r\n    width: 0%;\r\n    height: 100%;\r\n    border-radius: inherit;\r\n    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));\r\n    transition: width .15s linear;\r\n  }\r\n  .download-progress.done .download-progress-fill { background: var(--cta-bg); }\r\n  .download-progress.error .download-progress-fill { background: var(--danger-muted); }\r\n\r\n  /* ── 文件网格（独立 22px 哑光大圆角卡片 + 60ms 交错入场） ── */\r\n  .file-grid {\r\n    display: grid;\r\n    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));\r\n    gap: 14px;\r\n    min-width: 0;\r\n  }\r\n  .file-card {\r\n    background: var(--surface-card);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-card);\r\n    padding: 18px;\r\n    cursor: pointer;\r\n    box-shadow: var(--shadow-card);\r\n    transition: transform .28s var(--ease-spring), box-shadow .24s var(--ease-smooth), border-color .2s, background .2s;\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 10px;\r\n    position: relative;\r\n    user-select: none;\r\n    min-width: 0;\r\n    animation: monoCardIn .42s var(--ease-expo) backwards;\r\n  }\r\n  .file-card:nth-child(1) { animation-delay: 0ms; }\r\n  .file-card:nth-child(2) { animation-delay: 45ms; }\r\n  .file-card:nth-child(3) { animation-delay: 90ms; }\r\n  .file-card:nth-child(4) { animation-delay: 135ms; }\r\n  .file-card:nth-child(5) { animation-delay: 180ms; }\r\n  .file-card:nth-child(6) { animation-delay: 225ms; }\r\n  .file-card:nth-child(7) { animation-delay: 270ms; }\r\n  .file-card:nth-child(8) { animation-delay: 315ms; }\r\n  .file-card:nth-child(n+9) { animation-delay: 340ms; }\r\n\r\n  @keyframes monoCardIn {\r\n    from { opacity: 0; transform: translateY(10px); }\r\n    to { opacity: 1; transform: translateY(0); }\r\n  }\r\n\r\n  .file-card:hover {\r\n    transform: translateY(-2px);\r\n    box-shadow: var(--shadow-card-hover);\r\n    border-color: rgba(59, 108, 230, 0.22);\r\n  }\r\n  .file-card:active { transform: scale(0.985); }\r\n  .file-card.selected {\r\n    border-color: var(--accent-mono);\r\n    background: var(--surface-card);\r\n    box-shadow: 0 0 0 2px var(--accent-mono-soft), var(--shadow-card-hover);\r\n  }\r\n  .file-card.cut, .file-list tr.cut { opacity: .48; }\r\n\r\n  .file-card-top {\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: space-between;\r\n    min-height: 24px;\r\n  }\r\n  .file-card-icon {\r\n    width: 48px;\r\n    height: 48px;\r\n    border-radius: var(--radius-inner);\r\n    background: var(--surface-subtle);\r\n    color: var(--text-secondary);\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    font-size: 26px;\r\n    flex-shrink: 0;\r\n  }\r\n  .file-card-icon.is-folder {\r\n    background: var(--accent-mono-soft);\r\n    color: var(--accent-mono);\r\n  }\r\n  .file-card-name {\r\n    font-size: 14px;\r\n    font-weight: 600;\r\n    letter-spacing: -0.01em;\r\n    color: var(--text-primary);\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    display: -webkit-box;\r\n    -webkit-line-clamp: 2;\r\n    -webkit-box-orient: vertical;\r\n    line-height: 1.45;\r\n    word-break: break-word;\r\n  }\r\n  .file-card-meta {\r\n    font-size: 12px;\r\n    color: var(--text-muted);\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 2px;\r\n    margin-top: auto;\r\n    font-variant-numeric: tabular-nums;\r\n  }\r\n  .file-card-actions {\r\n    position: absolute;\r\n    top: 12px;\r\n    right: 12px;\r\n    display: flex;\r\n    gap: 2px;\r\n    opacity: 0;\r\n    transition: opacity .16s var(--ease-smooth);\r\n  }\r\n  .file-card:hover .file-card-actions,\r\n  .file-card.selected .file-card-actions { opacity: 1; }\r\n\r\n  /* 圆形选择框 */\r\n  .row-check {\r\n    width: 22px;\r\n    height: 22px;\r\n    border-radius: 50%;\r\n    border: 1.5px solid var(--text-muted);\r\n    background: transparent;\r\n    display: inline-flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    cursor: pointer;\r\n    flex: none;\r\n    padding: 0;\r\n    transition: background .16s, border-color .16s, transform .2s var(--ease-spring);\r\n  }\r\n  .row-check:hover { border-color: var(--text-primary); }\r\n  .row-check .material-icons-round { font-size: 14px; visibility: hidden; }\r\n  .row-check.on, .row-check.partial {\r\n    background: var(--cta-bg);\r\n    border-color: var(--cta-bg);\r\n    color: var(--cta-text);\r\n  }\r\n  .row-check.on .material-icons-round,\r\n  .row-check.partial .material-icons-round { visibility: visible; }\r\n\r\n  /* ── 文件列表视图（独立 22px 圆角卡片容器） ── */\r\n  #fileList {\r\n    background: var(--surface-card);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-card);\r\n    box-shadow: var(--shadow-card);\r\n    overflow-x: auto;\r\n    min-width: 0;\r\n  }\r\n  .file-list { width: 100%; border-collapse: collapse; }\r\n  .file-list th {\r\n    text-align: left;\r\n    padding: 13px 16px;\r\n    font-size: 12px;\r\n    font-weight: 600;\r\n    color: var(--text-muted);\r\n    border-bottom: 1px solid var(--border-card);\r\n    white-space: nowrap;\r\n    cursor: pointer;\r\n    user-select: none;\r\n  }\r\n  .file-list th:hover { color: var(--text-primary); }\r\n  .file-list th .th-inner { display: inline-flex; align-items: center; gap: 4px; }\r\n  .file-list td {\r\n    padding: 11px 16px;\r\n    border-bottom: 1px solid var(--border-card);\r\n    vertical-align: middle;\r\n  }\r\n  .file-list tbody tr:last-child td { border-bottom: none; }\r\n  .file-list tbody tr { transition: background .15s; cursor: pointer; }\r\n  .file-list tbody tr:hover td { background: var(--surface-hover); }\r\n  .file-list tbody tr.selected td { background: var(--accent-mono-soft); }\r\n  .file-row-checkcell { width: 46px; }\r\n  .file-row-icon { display: flex; align-items: center; gap: 12px; min-width: 0; }\r\n  .file-row-icon .folder-icon { color: var(--accent-mono); font-size: 22px; }\r\n  .file-row-name {\r\n    font-size: 14px;\r\n    font-weight: 500;\r\n    color: var(--text-primary);\r\n    cursor: pointer;\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    max-width: 420px;\r\n  }\r\n  .file-row-name:hover { color: var(--accent-mono); }\r\n  .file-row-meta {\r\n    font-size: 13px;\r\n    color: var(--text-secondary);\r\n    white-space: nowrap;\r\n    font-variant-numeric: tabular-nums;\r\n  }\r\n  .file-row-actions { opacity: 0; display: flex; gap: 4px; justify-content: flex-end; transition: opacity .15s; }\r\n  .file-list tr:hover .file-row-actions { opacity: 1; }\r\n\r\n  /* ── 空状态卡片 ── */\r\n  .empty-state {\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: center;\r\n    justify-content: center;\r\n    flex: 1;\r\n    min-height: 360px;\r\n    padding: 64px 24px;\r\n    gap: 12px;\r\n    background: var(--surface-card);\r\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-card);\r\n    box-shadow: var(--shadow-card);\r\n    color: var(--text-secondary);\r\n    text-align: center;\r\n  }\r\n  .empty-state > .material-icons-round { font-size: 64px; opacity: .38; color: var(--accent-mono); }\r\n  .empty-state h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }\r\n  .empty-state p { font-size: 14px; max-width: 320px; line-height: 1.55; }\r\n\r\n  /* ── 弹窗（局部轻量亚克力遮罩 + 24px 大圆角卡片） ── */\r\n  .modal-overlay {\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: 200;\r\n    background: rgba(7, 9, 16, 0.44);\r\n    backdrop-filter: blur(8px);\r\n    -webkit-backdrop-filter: blur(8px);\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    padding: 20px;\r\n    opacity: 0;\r\n    pointer-events: none;\r\n    transition: opacity .22s var(--ease-smooth);\r\n  }\r\n  .modal-overlay.open { opacity: 1; pointer-events: all; }\r\n  .modal {\r\n    background: var(--surface-modal);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 24px;\r\n    width: 100%;\r\n    max-width: 500px;\r\n    box-shadow: var(--shadow-modal);\r\n    transform: translateY(16px) scale(.97);\r\n    transition: transform .3s var(--ease-expo);\r\n    overflow: hidden;\r\n  }\r\n  .modal-overlay.open .modal { transform: translateY(0) scale(1); }\r\n  .modal-header {\r\n    padding: 22px 24px 14px;\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 12px;\r\n  }\r\n  .modal-header .material-icons-round { color: var(--accent-mono); }\r\n  .modal-title {\r\n    font-family: var(--font-display);\r\n    font-size: 18px;\r\n    font-weight: 600;\r\n    letter-spacing: -0.02em;\r\n    color: var(--text-primary);\r\n  }\r\n  .modal-body { padding: 4px 24px 18px; }\r\n  .modal-footer {\r\n    padding: 12px 24px 20px;\r\n    display: flex;\r\n    justify-content: flex-end;\r\n    align-items: center;\r\n    gap: 10px;\r\n    flex-wrap: wrap;\r\n  }\r\n\r\n  /* ── 分享弹窗 ── */\r\n  #shareModal .modal { max-width: 720px; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }\r\n  #shareModal .modal-body { overflow-y: auto; min-height: 0; }\r\n  #shareModal .modal-header, #shareModal .modal-footer { flex-shrink: 0; }\r\n  #shareModal .share-records { max-height: none; overflow: visible; }\r\n  #shareModal .share-record-meta { overflow-wrap: anywhere; }\r\n  .share-summary {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 12px;\r\n    padding: 12px 14px;\r\n    margin-bottom: 16px;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-inner);\r\n    background: var(--surface-subtle);\r\n  }\r\n  .share-summary .material-icons-round { color: var(--accent-mono); }\r\n  .share-summary-main { min-width: 0; flex: 1; }\r\n  .share-summary-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }\r\n  .share-summary-path { font-size: 14px; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\r\n  .share-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }\r\n  .share-form-grid .full { grid-column: 1 / -1; }\r\n  .share-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }\r\n  .share-result {\r\n    display: none;\r\n    margin-top: 16px;\r\n    padding: 14px;\r\n    border: 1px solid rgba(59, 108, 230, 0.25);\r\n    border-radius: var(--radius-inner);\r\n    background: var(--accent-mono-soft);\r\n  }\r\n  .share-result.open { display: block; }\r\n  .share-link-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }\r\n  .share-link-row .text-field { flex: 1; min-width: 0; }\r\n  .share-records {\r\n    margin-top: 18px;\r\n    border-top: 1px solid var(--border-card);\r\n    padding-top: 14px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 10px;\r\n    max-height: 260px;\r\n    overflow-y: auto;\r\n  }\r\n  .share-record-row {\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-inner);\r\n    padding: 12px 14px;\r\n    background: var(--surface-subtle);\r\n  }\r\n  .share-record-row.editing { border-color: var(--accent-mono); background: var(--accent-mono-soft); }\r\n  .share-record-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }\r\n  .share-record-url {\r\n    flex: 1;\r\n    min-width: 0;\r\n    font-size: 13px;\r\n    font-weight: 500;\r\n    color: var(--accent-mono);\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n  .share-record-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.55; font-variant-numeric: tabular-nums; }\r\n  .share-record-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\r\n  .share-record-actions .btn-outlined { height: 32px; padding: 0 12px; font-size: 12px; box-shadow: none; }\r\n  .share-record-empty {\r\n    padding: 16px;\r\n    border: 1px dashed var(--border-card);\r\n    border-radius: var(--radius-inner);\r\n    color: var(--text-muted);\r\n    font-size: 13px;\r\n    text-align: center;\r\n  }\r\n\r\n  /* ── 上传区域 ── */\r\n  .upload-zone {\r\n    border: 1.5px dashed var(--border-card);\r\n    border-radius: 18px;\r\n    background: var(--surface-subtle);\r\n    padding: 36px 24px;\r\n    text-align: center;\r\n    cursor: pointer;\r\n    transition: border-color .18s, background .18s, transform .22s var(--ease-spring);\r\n    margin-bottom: 16px;\r\n  }\r\n  .upload-zone:hover, .upload-zone.drag-over {\r\n    border-color: var(--accent-mono);\r\n    background: var(--accent-mono-soft);\r\n  }\r\n  .upload-zone .material-icons-round { font-size: 44px; color: var(--accent-mono); margin-bottom: 10px; }\r\n  .upload-zone h4 { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }\r\n  .upload-zone p { font-size: 13px; color: var(--text-secondary); }\r\n\r\n  /* ── 预览弹窗 ── */\r\n  .preview-overlay {\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: 220;\r\n    background: rgba(7, 9, 16, 0.58);\r\n    backdrop-filter: blur(10px);\r\n    -webkit-backdrop-filter: blur(10px);\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    padding: 16px;\r\n    opacity: 0;\r\n    pointer-events: none;\r\n    transition: opacity .22s var(--ease-smooth);\r\n  }\r\n  .preview-overlay.open { opacity: 1; pointer-events: all; }\r\n  .preview-modal {\r\n    background: var(--surface-modal);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 24px;\r\n    width: min(1100px, 96vw);\r\n    height: 88dvh;\r\n    max-height: 94dvh;\r\n    box-shadow: var(--shadow-modal);\r\n    display: flex;\r\n    flex-direction: column;\r\n    overflow: hidden;\r\n  }\r\n  .preview-header {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 12px;\r\n    padding: 14px 20px;\r\n    border-bottom: 1px solid var(--border-card);\r\n    flex-shrink: 0;\r\n  }\r\n  .preview-title {\r\n    font-family: var(--font-display);\r\n    font-size: 15px;\r\n    font-weight: 600;\r\n    letter-spacing: -0.015em;\r\n    flex: 1;\r\n    min-width: 0;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n  .preview-header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }\r\n  .preview-body {\r\n    flex: 1;\r\n    min-height: 0;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    overflow: hidden;\r\n    background: var(--surface-subtle);\r\n  }\r\n  .preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 12px; }\r\n  .preview-body video { max-width: 100%; max-height: 100%; width: 100%; padding: 12px; }\r\n  .preview-body audio { width: 80%; padding: 0 24px; }\r\n  .preview-body iframe, .preview-body embed { width: 100%; height: 100%; border: none; }\r\n  .preview-body .preview-text-wrap { width: 100%; height: 100%; overflow: auto; padding: 18px 24px; align-self: stretch; }\r\n  .preview-body .preview-text-wrap pre {\r\n    font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, monospace;\r\n    font-size: 13px;\r\n    line-height: 1.65;\r\n    white-space: pre;\r\n    overflow: visible;\r\n    color: var(--text-primary);\r\n    margin: 0;\r\n  }\r\n  .preview-loading, .preview-unavailable {\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: center;\r\n    gap: 12px;\r\n    color: var(--text-secondary);\r\n    padding: 24px;\r\n    text-align: center;\r\n  }\r\n  .preview-unavailable .material-icons-round { font-size: 56px; opacity: .38; }\r\n  .preview-unavailable h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--text-primary); }\r\n  .preview-unavailable p { font-size: 14px; max-width: 360px; }\r\n\r\n  /* ── 代码编辑器（克制冷调高亮） ── */\r\n  .code-editor { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface-card); }\r\n  .code-toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border-card); font-size: 12px; flex-wrap: wrap; }\r\n  .code-status { flex: 1; color: var(--text-secondary); }\r\n  .code-surface { position: relative; flex: 1; min-height: 0; overflow: hidden; }\r\n  .code-surface pre, .code-surface textarea {\r\n    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 16px;\r\n    font: 13.5px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;\r\n    letter-spacing: normal; tab-size: 4; white-space: pre; overflow: auto; text-align: left; border-radius: 0;\r\n  }\r\n  .code-surface pre { pointer-events: none; color: var(--text-primary); background: transparent; }\r\n  .code-surface textarea { resize: none; background: transparent; color: transparent; caret-color: var(--text-primary); -webkit-text-fill-color: transparent; outline: none; }\r\n  .code-surface textarea::selection { background: var(--accent-mono-soft); }\r\n  .tok-comment { color: var(--text-muted); font-style: italic; }\r\n  .tok-string { color: #3D5A80; }\r\n  .tok-keyword { color: var(--accent-mono); font-weight: 600; }\r\n  .tok-number { color: #2B59C3; }\r\n  .tok-key { color: var(--text-primary); font-weight: 600; }\r\n  html[data-theme=\"dark\"] .tok-string { color: #9BB8E0; }\r\n  html[data-theme=\"dark\"] .tok-number { color: #9CB9FF; }\r\n\r\n  /* ── 上传进度条 ── */\r\n  .progress-list { display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto; }\r\n  .progress-item { display: flex; flex-direction: column; gap: 6px; }\r\n  .progress-item-name { font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }\r\n  .upload-item { flex-wrap: wrap; }\r\n  .upload-item-pct { min-width: 160px; width: auto; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }\r\n  .progress-bar { height: 8px; background: var(--surface-subtle); border-radius: var(--radius-pill); overflow: hidden; }\r\n  .progress-fill {\r\n    height: 100%;\r\n    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));\r\n    border-radius: var(--radius-pill);\r\n    transition: width .25s var(--ease-smooth);\r\n  }\r\n  .progress-fill.done { background: var(--cta-bg); }\r\n  .progress-fill.error { background: var(--danger-muted); }\r\n\r\n  /* ── 输入框（14px 圆角 + 微凹底色） ── */\r\n  .text-field {\r\n    width: 100%;\r\n    min-height: 44px;\r\n    padding: 10px 14px;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-inner);\r\n    font-family: var(--font-body);\r\n    font-size: 14px;\r\n    color: var(--text-primary);\r\n    background: var(--surface-subtle);\r\n    outline: none;\r\n    transition: border-color .18s, box-shadow .18s, background .18s;\r\n  }\r\n  .text-field:focus {\r\n    background: var(--surface-card);\r\n    border-color: var(--accent-mono);\r\n    box-shadow: 0 0 0 3px var(--accent-mono-soft);\r\n  }\r\n  .field-label {\r\n    display: block;\r\n    font-size: 12px;\r\n    font-weight: 600;\r\n    color: var(--text-secondary);\r\n    margin-bottom: 6px;\r\n    text-align: left;\r\n  }\r\n\r\n  /* ── 悬浮通知胶囊 Snackbar ── */\r\n  .snackbar {\r\n    position: fixed;\r\n    bottom: 24px;\r\n    left: 50%;\r\n    transform: translateX(-50%) translateY(96px);\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n    border-radius: var(--radius-pill);\r\n    padding: 12px 22px;\r\n    font-size: 14px;\r\n    font-weight: 500;\r\n    z-index: 320;\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 14px;\r\n    box-shadow: var(--cta-shadow);\r\n    transition: transform .32s var(--ease-spring);\r\n    white-space: nowrap;\r\n    max-width: calc(100vw - 32px);\r\n  }\r\n  .snackbar.show { transform: translateX(-50%) translateY(0); }\r\n  .snackbar-action {\r\n    color: var(--accent-mono-light);\r\n    font-weight: 600;\r\n    cursor: pointer;\r\n    background: none;\r\n    border: none;\r\n    font-size: 14px;\r\n  }\r\n\r\n  /* ── 登录页 / 分享密码页（独立 28px Hero Card 落于氛围天空上） ── */\r\n  .login-wrap {\r\n    flex: 1;\r\n    min-height: 0;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    background: transparent;\r\n    position: relative;\r\n    overflow: hidden;\r\n    padding: 24px;\r\n  }\r\n  .login-bg-image {\r\n    position: absolute;\r\n    inset: 0;\r\n    z-index: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    object-fit: cover;\r\n  }\r\n  .login-theme-toggle {\r\n    position: fixed;\r\n    top: 20px;\r\n    right: 20px;\r\n    z-index: 10;\r\n  }\r\n  .login-card {\r\n    background: var(--surface-card);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-outer);\r\n    padding: 40px 34px 34px;\r\n    width: 408px;\r\n    max-width: 100%;\r\n    box-shadow: var(--shadow-modal);\r\n    text-align: center;\r\n    position: relative;\r\n    z-index: 1;\r\n    animation: monoCardIn .48s var(--ease-expo) backwards;\r\n  }\r\n  .login-logo { margin-bottom: 28px; }\r\n  .login-logo .logo-icon {\r\n    width: 60px;\r\n    height: 60px;\r\n    margin: 0 auto 16px;\r\n    border-radius: 18px;\r\n    font-size: 28px;\r\n    background: var(--accent-mono-soft);\r\n    color: var(--accent-mono);\r\n    border: 1px solid rgba(59, 108, 230, 0.16);\r\n    box-shadow: none;\r\n  }\r\n  .login-logo .logo-icon-custom { background: transparent; border-color: var(--border-card); }\r\n  .login-title {\r\n    font-family: var(--font-display);\r\n    font-size: 26px;\r\n    font-weight: 700;\r\n    letter-spacing: -0.025em;\r\n    color: var(--text-primary);\r\n    margin-bottom: 6px;\r\n  }\r\n  .login-sub { color: var(--text-secondary); font-size: 14px; }\r\n  .login-btn {\r\n    width: 100%;\r\n    height: 46px;\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n    border: none;\r\n    border-radius: var(--radius-pill);\r\n    cursor: pointer;\r\n    font-family: var(--font-display);\r\n    font-size: 15px;\r\n    font-weight: 600;\r\n    margin-top: 14px;\r\n    box-shadow: var(--cta-shadow);\r\n    transition: background .18s var(--ease-smooth), transform .24s var(--ease-spring);\r\n  }\r\n  .login-btn:hover { background: var(--cta-bg-hover); transform: translateY(-1px); }\r\n  .login-btn:active { transform: scale(0.97); }\r\n  .login-error { color: var(--danger-muted); font-size: 13px; margin-top: 8px; min-height: 20px; }\r\n\r\n  /* ── 右键上下文浮层（局部轻量亚克力） ── */\r\n  .context-menu {\r\n    position: fixed;\r\n    z-index: 250;\r\n    background: var(--surface-acrylic);\r\n    backdrop-filter: blur(14px) saturate(140%);\r\n    -webkit-backdrop-filter: blur(14px) saturate(140%);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 18px;\r\n    box-shadow: var(--shadow-modal);\r\n    padding: 6px;\r\n    min-width: 186px;\r\n    display: none;\r\n  }\r\n  .context-menu.open { display: block; animation: monoCardIn .18s var(--ease-expo); }\r\n  .context-menu-item {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 10px;\r\n    padding: 9px 12px;\r\n    border-radius: 12px;\r\n    cursor: pointer;\r\n    font-size: 13.5px;\r\n    font-weight: 500;\r\n    color: var(--text-primary);\r\n    transition: background .14s;\r\n  }\r\n  .context-menu-item:hover { background: var(--surface-hover); }\r\n  .context-menu-item.danger { color: var(--danger-muted); }\r\n  .context-menu-item .material-icons-round { font-size: 18px; color: var(--text-secondary); }\r\n  .context-menu-item.danger .material-icons-round { color: var(--danger-muted); }\r\n  .context-menu-divider { height: 1px; background: var(--border-card); margin: 4px 8px; }\r\n\r\n  /* ── 存储空间信息卡（侧边栏底部微凹子模块） ── */\r\n  .storage-info {\r\n    padding: 14px;\r\n    margin-top: auto;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 16px;\r\n    background: var(--surface-subtle);\r\n    text-align: left;\r\n    width: 100%;\r\n    cursor: pointer;\r\n    transition: background .18s, border-color .18s;\r\n  }\r\n  .storage-info:hover { border-color: rgba(59, 108, 230, 0.24); }\r\n  .storage-bar {\r\n    height: 8px;\r\n    background: var(--border-card);\r\n    border-radius: var(--radius-pill);\r\n    overflow: hidden;\r\n    margin: 8px 0;\r\n  }\r\n  .storage-fill {\r\n    height: 100%;\r\n    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));\r\n    border-radius: var(--radius-pill);\r\n    transition: width .4s var(--ease-expo);\r\n  }\r\n  .storage-text { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }\r\n  .storage-details { display: none; margin-top: 12px; gap: 10px; flex-direction: column; }\r\n  .storage-info.expanded .storage-details { display: flex; }\r\n  .storage-node-name { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }\r\n  .storage-node-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }\r\n\r\n  /* ── 底部居中悬浮选择胶囊（高对比纯黑 / 珍珠白极性反转） ── */\r\n  .selection-bar {\r\n    position: fixed;\r\n    left: 50%;\r\n    bottom: 22px;\r\n    z-index: 160;\r\n    transform: translateX(-50%) translateY(120px);\r\n    width: max-content;\r\n    max-width: calc(100vw - 24px);\r\n    min-height: 52px;\r\n    padding: 6px 12px;\r\n    gap: 4px;\r\n    display: flex;\r\n    align-items: center;\r\n    background: var(--cta-bg);\r\n    color: var(--cta-text);\r\n    border: 1px solid rgba(255, 255, 255, 0.14);\r\n    border-radius: var(--radius-pill);\r\n    box-shadow: var(--cta-shadow);\r\n    overflow-x: auto;\r\n    visibility: hidden;\r\n    transition: transform .32s var(--ease-spring), visibility .32s;\r\n  }\r\n  .selection-bar.open { transform: translateX(-50%) translateY(0); visibility: visible; }\r\n  .selection-bar-count {\r\n    flex: none;\r\n    padding: 0 10px;\r\n    font-family: var(--font-display);\r\n    font-size: 13.5px;\r\n    font-weight: 600;\r\n    white-space: nowrap;\r\n    font-variant-numeric: tabular-nums;\r\n  }\r\n  .selection-bar .icon-btn { color: var(--cta-text); width: 36px; height: 36px; }\r\n  .selection-bar .icon-btn:hover { background: rgba(128, 140, 168, 0.22); color: var(--cta-text); }\r\n\r\n  /* ── 存储节点 & R2 文件浏览器 ── */\r\n  .node-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }\r\n  .node-row {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 12px;\r\n    padding: 12px 14px;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-inner);\r\n    background: var(--surface-subtle);\r\n  }\r\n  .node-row-main { flex: 1; min-width: 0; }\r\n  .node-row-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }\r\n  .node-row-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }\r\n  .node-row-bar { height: 6px; background: var(--border-card); border-radius: var(--radius-pill); overflow: hidden; margin-top: 8px; }\r\n  .node-row-fill { height: 100%; background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light)); border-radius: var(--radius-pill); }\r\n  .node-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\r\n  .node-form-grid .full { grid-column: 1 / -1; }\r\n\r\n  .r2file-view { display: none; flex-direction: column; gap: 0; }\r\n  .r2file-view.open { display: flex; }\r\n  .r2file-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }\r\n  .r2file-toolbar .node-row-title { flex: 1; }\r\n  .r2file-list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }\r\n  .r2file-row {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 10px;\r\n    padding: 8px 12px;\r\n    border-radius: 10px;\r\n    font-size: 12.5px;\r\n    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\r\n    color: var(--text-primary);\r\n  }\r\n  .r2file-row:hover { background: var(--surface-hover); }\r\n  .r2file-key { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\r\n  .r2file-size { font-size: 12px; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }\r\n  .r2file-stats { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-variant-numeric: tabular-nums; }\r\n  .r2file-load-more { text-align: center; margin-top: 4px; }\r\n  .r2file-load-more button {\r\n    padding: 7px 20px;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-pill);\r\n    background: var(--surface-subtle);\r\n    cursor: pointer;\r\n    font-size: 13px;\r\n    font-weight: 500;\r\n    color: var(--text-primary);\r\n    transition: background .16s;\r\n  }\r\n  .r2file-load-more button:hover { background: var(--surface-hover); }\r\n  .r2file-load-more button:disabled { opacity: .38; cursor: default; }\r\n\r\n  /* ── 孤儿文件清扫 ── */\r\n  .orphan-list { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; margin-bottom: 12px; }\r\n  .orphan-row {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 10px;\r\n    padding: 9px 12px;\r\n    border-radius: 12px;\r\n    cursor: pointer;\r\n    transition: background .14s, border-color .14s;\r\n    border: 1px solid transparent;\r\n  }\r\n  .orphan-row:hover { background: var(--surface-hover); }\r\n  .orphan-row:has(input:checked) { background: var(--accent-mono-soft); border-color: rgba(59, 108, 230, 0.35); }\r\n  .orphan-check { width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent-mono); }\r\n  .orphan-key { flex: 1; min-width: 0; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\r\n  .orphan-size { font-size: 12px; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }\r\n  .orphan-select-all { display: flex; align-items: center; gap: 8px; padding: 4px 12px; margin-bottom: 4px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }\r\n  .orphan-stats { font-size: 12px; color: var(--text-secondary); padding: 0 12px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }\r\n\r\n  /* ── 界面设置弹窗 ── */\r\n  #settingsModal .modal { max-width: 600px; max-height: 90dvh; overflow-y: auto; }\r\n  .bg-preview {\r\n    width: 100%;\r\n    aspect-ratio: 16 / 9;\r\n    background: var(--surface-subtle) center / cover no-repeat;\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 16px;\r\n    margin-bottom: 14px;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    color: var(--text-muted);\r\n    font-size: 13px;\r\n  }\r\n  .settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }\r\n  .settings-sliders {\r\n    margin-top: 18px;\r\n    padding-top: 16px;\r\n    border-top: 1px solid var(--border-card);\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 14px;\r\n  }\r\n  .slider-row { display: flex; flex-direction: column; gap: 8px; }\r\n  .slider-row-head {\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: space-between;\r\n    gap: 12px;\r\n  }\r\n  .slider-row-head .field-label { margin-bottom: 0; }\r\n  .slider-val {\r\n    font-size: 12px;\r\n    font-weight: 600;\r\n    color: var(--text-primary);\r\n    background: var(--surface-subtle);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: var(--radius-pill);\r\n    padding: 2px 10px;\r\n    font-variant-numeric: tabular-nums;\r\n  }\r\n  .mono-range {\r\n    width: 100%;\r\n    height: 6px;\r\n    accent-color: var(--accent-mono);\r\n    cursor: pointer;\r\n  }\r\n\r\n  @keyframes spin { to { transform: rotate(360deg); } }\r\n\r\n  /* ── 极简页脚 ── */\r\n  .foot-bar {\r\n    background: transparent;\r\n    border-top: none;\r\n    padding: 8px 20px 14px;\r\n    font-size: 12px;\r\n    color: var(--text-muted);\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    gap: 10px;\r\n    flex-wrap: wrap;\r\n    text-align: center;\r\n    line-height: 1.5;\r\n    flex-shrink: 0;\r\n  }\r\n  .foot-bar a { color: var(--text-secondary); text-decoration: none; font-weight: 500; transition: color .15s; }\r\n  .foot-bar a:hover { color: var(--accent-mono); }\r\n  .foot-bar-sep { opacity: .4; user-select: none; }\r\n\r\n  /* ── 版本检查提示 ── */\r\n  .version-info {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    gap: 6px;\r\n    cursor: pointer;\r\n    position: relative;\r\n    color: inherit;\r\n    padding-top: 6px;\r\n    margin-top: -6px;\r\n  }\r\n  .version-info:hover { color: var(--text-primary); }\r\n  .version-badge {\r\n    display: none;\r\n    font-size: 10px;\r\n    font-weight: 700;\r\n    background: var(--accent-mono);\r\n    color: #fff;\r\n    border-radius: var(--radius-pill);\r\n    padding: 1px 7px;\r\n    line-height: 1.6;\r\n    white-space: nowrap;\r\n  }\r\n  .version-badge.show { display: inline; }\r\n  .version-info::before { content: ''; position: absolute; bottom: 100%; left: 0; right: 0; height: 22px; background: transparent; }\r\n  .version-tooltip {\r\n    opacity: 0;\r\n    visibility: hidden;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    bottom: calc(100% + 6px);\r\n    left: 50%;\r\n    transform: translateX(-50%) translateY(6px);\r\n    background: var(--surface-card);\r\n    border: 1px solid var(--border-card);\r\n    border-radius: 16px;\r\n    box-shadow: var(--shadow-modal);\r\n    padding: 14px 16px;\r\n    min-width: 260px;\r\n    z-index: 500;\r\n    text-align: left;\r\n    cursor: default;\r\n    transition: opacity .2s ease, visibility .2s ease, transform .22s var(--ease-expo);\r\n    transition-delay: .25s;\r\n  }\r\n  .version-info:hover .version-tooltip {\r\n    opacity: 1;\r\n    visibility: visible;\r\n    pointer-events: auto;\r\n    transform: translateX(-50%) translateY(0);\r\n    transition-delay: 0s;\r\n  }\r\n  .version-tooltip-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }\r\n  .version-tooltip-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }\r\n  .version-tooltip-link { font-size: 12px; color: var(--accent-mono); text-decoration: none; font-weight: 600; }\r\n  .version-tooltip-link:hover { text-decoration: underline; }\r\n\r\n  /* ── 全端响应式（防撑破、零横向溢出） ── */\r\n  @media (max-width: 768px) {\r\n    .app-bar { height: 60px; padding: 0 14px; gap: 10px; }\r\n    .app-bar-title { max-width: 44vw; font-size: 17px; }\r\n    .app-bar-actions { gap: 5px; }\r\n    .app-bar-actions .icon-btn { width: 34px; height: 34px; }\r\n    .layout { padding: 4px 12px 12px; gap: 0; }\r\n    .sidebar { display: none; }\r\n    .main { padding: 0 0 84px; gap: 12px; }\r\n    .file-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }\r\n    .file-card { padding: 14px; border-radius: 18px; }\r\n    .file-card-actions { opacity: 1; }\r\n    .action-bar { flex-wrap: nowrap; overflow-x: auto; padding: 6px 8px; }\r\n    .action-btn { flex-shrink: 0; padding: 6px 9px; }\r\n    .action-btn span:not(.material-icons-round) { display: none; }\r\n    .download-progress { min-width: 100%; margin-left: 0; }\r\n    .preview-overlay { padding: 6px; }\r\n    .preview-modal { width: 100%; height: 94dvh; border-radius: 20px; }\r\n    .preview-header { padding: 12px 14px; }\r\n    .selection-bar { bottom: 14px; padding: 5px 8px; }\r\n    .selection-bar-count { font-size: 12px; padding: 0 6px; }\r\n    .selection-bar .icon-btn { width: 34px; height: 34px; }\r\n    .login-theme-toggle { top: 14px; right: 14px; }\r\n    .login-card { padding: 32px 24px; border-radius: 24px; }\r\n    .upload-item-pct { width: 100%; text-align: left; }\r\n    .foot-bar { padding: 6px 14px 10px; gap: 6px; }\r\n    .foot-bar-sep { display: none; }\r\n  }\r\n  @media (max-width: 640px) {\r\n    .share-form-grid { grid-template-columns: 1fr; }\r\n    .share-link-row { flex-direction: column; align-items: stretch; }\r\n  }\r\n  @media (max-width: 560px) {\r\n    .node-form-grid { grid-template-columns: 1fr; }\r\n  }\r\n\r\n  /* ── 完整遵守 prefers-reduced-motion ── */\r\n  @media (prefers-reduced-motion: reduce) {\r\n    *, *::before, *::after {\r\n      animation-duration: 0.01ms !important;\r\n      animation-iteration-count: 1 !important;\r\n      transition-duration: 0.01ms !important;\r\n    }\r\n  }\r\n\n  /* ── 内联 SVG 图标（零 CDN 依赖） ── */\n  .material-icons-round .mono-svg {\n    width: 1em;\n    height: 1em;\n    display: block;\n    flex-shrink: 0;\n  }\n\n  /* ── 自定义壁纸顶部渐隐可读性护盾（只覆盖页头区域，不改下方原图色彩） ── */\n  body.has-custom-bg .app-bar::before {\n    content: '';\n    position: fixed;\n    top: 0;\n    left: 0;\n    right: 0;\n    height: 92px;\n    background: linear-gradient(180deg, rgba(7, 9, 16, 0.34) 0%, rgba(7, 9, 16, 0) 100%);\n    pointer-events: none;\n    z-index: -1;\n  }\n\n  /* ── 搜索与类型筛选栏 ── */\n  .search-filter-bar {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    flex-wrap: wrap;\n    min-width: 0;\n  }\n  .search-input-wrap {\n    position: relative;\n    flex: 1 1 240px;\n    min-width: 0;\n    max-width: 420px;\n    display: flex;\n    align-items: center;\n  }\n  .search-input-wrap .search-icon {\n    position: absolute;\n    left: 14px;\n    color: var(--text-muted);\n    pointer-events: none;\n    font-size: 18px;\n  }\n  .search-input-wrap .text-field {\n    padding-left: 40px;\n    padding-right: 36px;\n    border-radius: var(--radius-pill);\n    background: var(--surface-card);\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    box-shadow: var(--shadow-card);\n    min-height: 40px;\n    height: 40px;\n  }\n  .search-clear-btn {\n    position: absolute;\n    right: 6px;\n    width: 28px;\n    height: 28px;\n    display: none;\n  }\n  .search-clear-btn.show { display: inline-flex; }\n  .filter-pills {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex-wrap: wrap;\n    min-width: 0;\n  }\n  .filter-pill {\n    height: 34px;\n    padding: 0 13px;\n    border-radius: var(--radius-pill);\n    border: 1px solid var(--border-card);\n    background: var(--surface-card);\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    color: var(--text-secondary);\n    font-size: 12.5px;\n    font-weight: 500;\n    cursor: pointer;\n    transition: background .16s, color .16s, border-color .16s, transform .2s var(--ease-spring);\n    white-space: nowrap;\n  }\n  .filter-pill:hover { color: var(--text-primary); border-color: rgba(59, 108, 230, 0.25); }\n  .filter-pill:active { transform: scale(0.96); }\n  .filter-pill.active {\n    background: var(--cta-bg);\n    color: var(--cta-text);\n    border-color: var(--cta-bg);\n    font-weight: 600;\n  }\n\n  /* ── 统一排序控件 ── */\n  .sort-control {\n    display: inline-flex;\n    align-items: center;\n    gap: 2px;\n    padding: 3px;\n    background: var(--surface-card);\n    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);\n    border: 1px solid var(--border-card);\n    border-radius: var(--radius-pill);\n    box-shadow: var(--shadow-card);\n  }\n  .sort-select {\n    height: 34px;\n    border: none;\n    background: transparent;\n    color: var(--text-primary);\n    font-size: 13px;\n    font-weight: 500;\n    padding: 0 8px 0 12px;\n    outline: none;\n    cursor: pointer;\n    font-family: var(--font-body);\n  }\n  .sort-dir-btn { width: 32px; height: 32px; }\n\n  /* ── 网格图片缩略图 ── */\n  .file-card-thumb {\n    width: 100%;\n    height: 112px;\n    border-radius: var(--radius-inner);\n    overflow: hidden;\n    background: var(--surface-subtle);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    position: relative;\n  }\n  .file-card-thumb img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n    transition: transform .35s var(--ease-expo);\n  }\n  .file-card:hover .file-card-thumb img { transform: scale(1.04); }\n\n  /* ── 预览弹窗左右切换按钮 ── */\n  .preview-body { position: relative; }\n  .preview-nav-btn {\n    position: absolute;\n    top: 50%;\n    transform: translateY(-50%);\n    z-index: 5;\n    width: 44px;\n    height: 44px;\n    border-radius: var(--radius-pill);\n    border: 1px solid var(--border-card);\n    background: var(--surface-acrylic);\n    backdrop-filter: blur(12px) saturate(140%);\n    -webkit-backdrop-filter: blur(12px) saturate(140%);\n    color: var(--text-primary);\n    display: none;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    box-shadow: var(--shadow-card);\n    transition: transform .22s var(--ease-spring), background .18s;\n  }\n  .preview-nav-btn.show { display: inline-flex; }\n  .preview-nav-btn:hover { background: var(--cta-bg); color: var(--cta-text); transform: translateY(-50%) scale(1.06); }\n  .preview-nav-btn.prev { left: 16px; }\n  .preview-nav-btn.next { right: 16px; }\n\n  /* ── 全局拖放上传蒙层 ── */\n  .global-drop-overlay {\n    position: fixed;\n    inset: 14px;\n    z-index: 400;\n    border-radius: var(--radius-outer);\n    border: 2px dashed var(--accent-mono);\n    background: var(--surface-acrylic);\n    backdrop-filter: blur(14px) saturate(140%);\n    -webkit-backdrop-filter: blur(14px) saturate(140%);\n    display: none;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 12px;\n    color: var(--text-primary);\n    pointer-events: none;\n  }\n  .global-drop-overlay.open { display: flex; }\n  .global-drop-overlay .material-icons-round { font-size: 56px; color: var(--accent-mono); }\n\n  /* ── 二维码弹窗 ── */\n  .qr-box {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 14px;\n    padding: 8px 0;\n  }\n  .qr-canvas-wrap {\n    padding: 14px;\n    background: #FFFFFF;\n    border-radius: 18px;\n    border: 1px solid var(--border-card);\n    box-shadow: var(--shadow-card);\n  }\n  .qr-url-text {\n    width: 100%;\n    font-size: 12px;\n    color: var(--text-secondary);\n    word-break: break-all;\n    text-align: center;\n    padding: 8px 12px;\n    border-radius: 12px;\n    background: var(--surface-subtle);\n  }\n\n  /* ── 移动端底部悬浮胶囊导航 Dock ── */\n  .mobile-dock {\n    display: none;\n  }\n  @media (max-width: 768px) {\n    .mobile-dock {\n      position: fixed;\n      left: 50%;\n      bottom: max(12px, env(safe-area-inset-bottom));\n      transform: translateX(-50%);\n      z-index: 140;\n      display: flex;\n      align-items: center;\n      gap: 4px;\n      padding: 6px 8px;\n      background: var(--surface-acrylic);\n      backdrop-filter: blur(14px) saturate(140%);\n      -webkit-backdrop-filter: blur(14px) saturate(140%);\n      border: 1px solid var(--border-card);\n      border-radius: var(--radius-pill);\n      box-shadow: var(--shadow-modal);\n      max-width: calc(100vw - 24px);\n    }\n    .mobile-dock-btn {\n      display: inline-flex;\n      align-items: center;\n      gap: 5px;\n      height: 38px;\n      padding: 0 12px;\n      border: none;\n      border-radius: var(--radius-pill);\n      background: transparent;\n      color: var(--text-secondary);\n      font-size: 12px;\n      font-weight: 500;\n      text-decoration: none;\n      cursor: pointer;\n      white-space: nowrap;\n      transition: background .16s, color .16s, transform .2s var(--ease-spring);\n    }\n    .mobile-dock-btn:active { transform: scale(0.94); }\n    .mobile-dock-btn.active { background: var(--cta-bg); color: var(--cta-text); }\n    .mobile-dock-btn .material-icons-round { font-size: 18px; }\n    .selection-bar.open { bottom: 72px; }\n    .search-input-wrap { max-width: none; flex-basis: 100%; }\n  }\n";
 
-  /* ══════════════════════════════════════════════════════════════
-     极简单色调氛围美学（95/5 单色克制 · 浅/深三主题全端通用版）
-     ══════════════════════════════════════════════════════════════ */
-  :root {
-    color-scheme: light dark;
-
-    /* ── 几何与弹簧动效常量 ── */
-    --radius-outer: 28px;
-    --radius-card: 22px;
-    --radius-inner: 14px;
-    --radius-pill: 9999px;
-
-    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
-    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-
-    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-
-    /* ── 主题 1：浅色 · 晨雾蓝灰（默认） ── */
-    --bg-base: #F2F4F8;
-    --bg-atmosphere:
-      radial-gradient(120% 50% at 50% -8%, rgba(92, 138, 166, 0.86) 0%, rgba(132, 162, 188, 0.48) 38%, rgba(164, 180, 214, 0.18) 66%, transparent 100%),
-      linear-gradient(180deg, #6C94AC 0%, #9BB5C9 22%, #E9EEF6 58%, #F2F4F8 100%);
-
-    --text-sky-primary: #FFFFFF;
-    --text-sky-secondary: rgba(255, 255, 255, 0.82);
-
-    --card-rgb: 255, 255, 255;
-    --veil-rgb: 242, 244, 248;
-    --ui-card-alpha: 0.92;
-    --ui-card-blur: 0px;
-    --bg-veil-alpha: 0;
-
-    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));
-    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));
-    --surface-modal: #FFFFFF;
-    --surface-acrylic: rgba(255, 255, 255, 0.76);
-    --surface-subtle: #F4F6FA;
-    --surface-hover: rgba(15, 23, 42, 0.045);
-    --surface-active: rgba(15, 23, 42, 0.08);
-    --surface-sky-btn: rgba(255, 255, 255, 0.20);
-    --surface-sky-btn-hover: rgba(255, 255, 255, 0.30);
-
-    --border-card: rgba(15, 23, 42, 0.07);
-    --border-light: rgba(255, 255, 255, 0.78);
-    --border-sky: rgba(255, 255, 255, 0.24);
-
-    --text-primary: #0F141E;
-    --text-secondary: #525B6B;
-    --text-muted: #848E9F;
-
-    /* 单一冷蓝点缀（仅用于进度、激活态微光、聚焦框） */
-    --accent-mono: #3B6CE6;
-    --accent-mono-light: #7CA2FA;
-    --accent-mono-soft: rgba(59, 108, 230, 0.10);
-
-    /* 全屏唯一高对比视觉锚点：纯炭黑胶囊 */
-    --cta-bg: #0B0D12;
-    --cta-bg-hover: #1D2230;
-    --cta-text: #FFFFFF;
-    --cta-text-muted: rgba(255, 255, 255, 0.58);
-    --cta-shadow: 0 10px 24px -8px rgba(11, 13, 18, 0.34);
-
-    --shadow-card: 0 8px 28px -10px rgba(24, 42, 74, 0.08), 0 1px 2px rgba(24, 42, 74, 0.04);
-    --shadow-card-hover: 0 14px 34px -10px rgba(24, 42, 74, 0.13);
-    --shadow-modal: 0 24px 64px -16px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
-
-    /* 极克制低饱和状态色（仅用于表单报错/删除确认等极端必要场景） */
-    --danger-muted: #C2414B;
-    --danger-soft: rgba(194, 65, 75, 0.10);
-
-    /* 滚动条变量 */
-    --scrollbar-thumb: rgba(82, 91, 107, 0.34);
-    --scrollbar-track: transparent;
-
-    /* 兼容旧变量别名 */
-    --primary: var(--accent-mono);
-    --primary-light: var(--accent-mono-soft);
-    --primary-dark: var(--accent-mono);
-    --surface: var(--surface-card);
-    --background: var(--bg-base);
-    --on-surface: var(--text-primary);
-    --on-surface-variant: var(--text-secondary);
-    --outline: var(--border-card);
-    --error: var(--danger-muted);
-    --success: var(--accent-mono);
-    --warning: var(--text-secondary);
-    --shadow-1: var(--shadow-card);
-    --shadow-2: var(--shadow-card-hover);
-    --shadow-3: var(--shadow-modal);
-    --radius-s: 10px;
-    --radius-m: 14px;
-    --radius-l: 22px;
-    --radius-xl: 9999px;
-  }
-
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
-
-  /* ── 主题 2：浅色 · 暮光深钴 ── */
-  html[data-sky="twilight"]:not([data-theme="dark"]) {
-    --bg-base: #F3F5FA;
-    --bg-atmosphere:
-      radial-gradient(115% 46% at 50% -10%, #050814 0%, #101B42 32%, rgba(72, 106, 218, 0.68) 62%, transparent 100%),
-      linear-gradient(180deg, #060914 0%, #18275A 20%, #7F9BEE 50%, #EFF2FA 76%, #F3F5FA 100%);
-    --text-sky-primary: #F7F9FF;
-    --text-sky-secondary: #9BB0E3;
-    --surface-sky-btn: rgba(255, 255, 255, 0.14);
-    --surface-sky-btn-hover: rgba(255, 255, 255, 0.24);
-    --border-sky: rgba(255, 255, 255, 0.18);
-  }
-
-  /* ── 主题 3：深色 · 午夜靛蓝 ── */
-  .dark,
-  html[data-theme="dark"] {
-    --bg-base: #070910;
-    --bg-atmosphere:
-      radial-gradient(112% 48% at 50% -12%, rgba(56, 97, 232, 0.40) 0%, rgba(28, 48, 118, 0.22) 42%, transparent 78%),
-      linear-gradient(180deg, #090E1F 0%, #0A0E1B 34%, #070910 100%);
-
-    --text-sky-primary: #F5F7FF;
-    --text-sky-secondary: #7F91BD;
-
-    --card-rgb: 17, 22, 37;
-    --veil-rgb: 7, 9, 16;
-
-    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));
-    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));
-    --surface-modal: #111625;
-    --surface-acrylic: rgba(22, 29, 48, 0.78);
-    --surface-subtle: #171E31;
-    --surface-hover: rgba(243, 246, 252, 0.06);
-    --surface-active: rgba(243, 246, 252, 0.10);
-    --surface-sky-btn: rgba(255, 255, 255, 0.10);
-    --surface-sky-btn-hover: rgba(255, 255, 255, 0.18);
-
-    --border-card: rgba(255, 255, 255, 0.08);
-    --border-light: rgba(255, 255, 255, 0.14);
-    --border-sky: rgba(255, 255, 255, 0.12);
-
-    --text-primary: #F3F6FC;
-    --text-secondary: #98A4BF;
-    --text-muted: #697592;
-
-    --accent-mono: #6B97FF;
-    --accent-mono-light: #9CB9FF;
-    --accent-mono-soft: rgba(107, 151, 255, 0.16);
-
-    /* 极性反转：珍珠白实心胶囊 */
-    --cta-bg: #F4F6FB;
-    --cta-bg-hover: #FFFFFF;
-    --cta-text: #090C14;
-    --cta-text-muted: rgba(9, 12, 20, 0.56);
-    --cta-shadow: 0 10px 26px -8px rgba(244, 246, 251, 0.22);
-
-    --shadow-card: 0 8px 28px -8px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    --shadow-card-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    --shadow-modal: 0 28px 72px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-
-    --danger-muted: #E07A82;
-    --danger-soft: rgba(224, 122, 130, 0.14);
-
-    --scrollbar-thumb: rgba(152, 164, 191, 0.32);
-    --scrollbar-track: transparent;
-  }
-
-  /* ── 现代滚动条（含 WebKit 回退） ── */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  }
-  @supports not (scrollbar-color: auto) {
-    * { scrollbar-width: auto; }
-    *::-webkit-scrollbar { width: 8px; height: 8px; }
-    *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
-    *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
-  }
-
-  html, body { height: 100dvh; overflow: hidden; }
-  body {
-    font-family: var(--font-body);
-    background-color: var(--bg-base);
-    color: var(--text-primary);
-    height: 100dvh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* 顶部蓝色氛围渐变天空画布（固定底层，零滚动卡顿） */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: var(--bg-atmosphere);
-    transition: opacity .35s var(--ease-smooth);
-  }
-  body.has-custom-bg::before {
-    background:
-      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),
-      var(--drive-bg-image) center / cover no-repeat;
-  }
-  html[data-theme="dark"] body.has-custom-bg::before {
-    background:
-      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),
-      var(--drive-bg-image) center / cover no-repeat;
-  }
-
-  .app-bar, .layout, body > main, .login-wrap, .foot-bar {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Material Icons Round */
-  .material-icons-round {
-    font-family: "Material Icons Round";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 22px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    flex-shrink: 0;
-    vertical-align: middle;
-    overflow: hidden;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "liga";
-  }
-
-  /* ── 顶部氛围页头（全宽流式铺展，直接悬浮于蓝色天空之上） ── */
-  .app-bar {
-    z-index: 100;
-    height: 68px;
-    width: 100%;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: transparent;
-    border-bottom: none;
-    box-shadow: none;
-    flex-shrink: 0;
-  }
-  .app-bar-logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: var(--text-sky-primary);
-    min-width: 0;
-  }
-  .logo-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--surface-sky-btn);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    border: 1px solid var(--border-sky);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-sky-primary);
-    font-size: 20px;
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.16);
-  }
-  .logo-icon .material-icons-round { font-size: inherit; }
-  .logo-icon-custom { background: rgba(255, 255, 255, 0.16); border-color: var(--border-sky); }
-  .logo-icon-custom img { width: 100%; height: 100%; display: block; object-fit: cover; }
-
-  .app-bar-title {
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    color: var(--text-sky-primary);
-    text-shadow: 0 1px 10px rgba(15, 23, 42, 0.14);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .app-bar-spacer { flex: 1; min-width: 8px; }
-  .app-bar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-  /* ── 圆形图标按钮（默认 & 天空轻亚克力变体） ── */
-  .icon-btn {
-    width: 38px;
-    height: 38px;
-    border: 1px solid transparent;
-    background: transparent;
-    cursor: pointer;
-    border-radius: var(--radius-pill);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-secondary);
-    transition: background .18s var(--ease-smooth), color .18s var(--ease-smooth), transform .22s var(--ease-spring), border-color .18s;
-    position: relative;
-    flex-shrink: 0;
-  }
-  .icon-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
-  .icon-btn:active { transform: scale(0.92); background: var(--surface-active); }
-  .icon-btn .material-icons-round { font-size: 20px; }
-
-  /* 顶部天空上的圆形快捷按钮：轻量亚克力半透明 */
-  .app-bar-actions .icon-btn,
-  .login-theme-toggle {
-    background: var(--surface-sky-btn);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    border: 1px solid var(--border-sky);
-    color: var(--text-sky-primary);
-  }
-  .app-bar-actions .icon-btn:hover,
-  .login-theme-toggle:hover {
-    background: var(--surface-sky-btn-hover);
-    color: var(--text-sky-primary);
-    transform: translateY(-1px);
-  }
-  .app-bar-actions .icon-btn:active,
-  .login-theme-toggle:active {
-    transform: scale(0.94);
-  }
-
-  /* 主题切换 View Transitions 圆形涟漪 */
-  .theme-ripple {
-    position: fixed; left: 0; top: 0; z-index: 10000;
-    width: 1px; height: 1px; border-radius: 50%;
-    pointer-events: none; transform: translate(-50%, -50%) scale(0);
-    transition: transform .52s var(--ease-expo);
-    will-change: transform;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-
-  /* ── 主体布局（全宽流式自适应，侧边栏贴左、内容区随窗口缩放） ── */
-  .layout {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
-    width: 100%;
-    padding: 4px 24px 20px;
-    gap: 18px;
-  }
-
-  /* ── 独立侧边栏大圆角卡片 ── */
-  .sidebar {
-    width: 244px;
-    flex-shrink: 0;
-    min-width: 0;
-    background: var(--surface-card-soft);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    padding: 14px 10px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    align-self: stretch;
-  }
-  .sidebar-section { padding: 4px 0; display: flex; flex-direction: column; gap: 4px; }
-  .sidebar-label {
-    font-family: var(--font-display);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 8px 14px 4px;
-  }
-  .sidebar-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 0 14px;
-    height: 40px;
-    cursor: pointer;
-    border-radius: var(--radius-pill);
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    transition: background .18s var(--ease-smooth), color .18s var(--ease-smooth), transform .22s var(--ease-spring);
-    text-decoration: none;
-    font-size: 14px;
-    font-family: var(--font-body);
-    font-weight: 500;
-    width: 100%;
-    text-align: left;
-  }
-  .sidebar-item:hover { background: var(--surface-hover); color: var(--text-primary); }
-  .sidebar-item:active { transform: scale(0.97); }
-  /* 激活导航：纯黑 / 珍珠白高对比实心胶囊 */
-  .sidebar-item.active {
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    font-weight: 600;
-    box-shadow: var(--cta-shadow);
-  }
-  .sidebar-item.active:hover { background: var(--cta-bg-hover); color: var(--cta-text); }
-  .sidebar-item.active .material-icons-round { color: var(--cta-text); }
-  .sidebar-item .material-icons-round { font-size: 19px; color: var(--text-muted); transition: color .18s; }
-  .sidebar-item:hover .material-icons-round { color: var(--text-primary); }
-  .sidebar-item.active:hover .material-icons-round { color: var(--cta-text); }
-  .sidebar-divider { height: 1px; background: var(--border-card); margin: 10px 10px; }
-
-  /* ── 主内容区 ── */
-  .main {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 2px 2px 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ── 面包屑导航（轻量独立圆角条） ── */
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-    padding: 10px 16px;
-    background: var(--surface-card-soft);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: 18px;
-    box-shadow: var(--shadow-card);
-    min-width: 0;
-  }
-  .breadcrumb-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: var(--font-display);
-    font-size: 14px;
-    min-width: 0;
-  }
-  .breadcrumb-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-secondary);
-    text-decoration: none;
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    transition: background .16s, color .16s;
-    font-weight: 500;
-  }
-  .breadcrumb-link:hover { background: var(--surface-hover); color: var(--text-primary); }
-  .breadcrumb-current {
-    color: var(--text-primary);
-    font-weight: 600;
-    padding: 4px 10px;
-    letter-spacing: -0.015em;
-  }
-  .breadcrumb-sep { color: var(--text-muted); font-size: 18px; }
-
-  /* ── 顶部操作工具栏 ── */
-  .toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-
-  /* ── 主 CTA 按钮：纯炭黑 / 珍珠白高对比实心胶囊 ── */
-  .fab {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
-    padding: 0 22px;
-    height: 44px;
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    box-shadow: var(--cta-shadow);
-    transition: background .18s var(--ease-smooth), transform .24s var(--ease-spring), box-shadow .2s;
-    white-space: nowrap;
-  }
-  .fab:hover { background: var(--cta-bg-hover); transform: translateY(-1px); }
-  .fab:active { transform: scale(0.96); }
-  .fab:disabled { opacity: .4; cursor: default; transform: none; pointer-events: none; }
-  .fab .material-icons-round { font-size: 18px; }
-  .fab.is-danger {
-    background: var(--danger-muted);
-    color: #FFFFFF;
-    box-shadow: 0 10px 24px -8px rgba(194, 65, 75, 0.32);
-  }
-  .fab.is-danger:hover { opacity: .92; }
-
-  /* ── 次级胶囊按钮 ── */
-  .btn-outlined {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    background: var(--surface-card);
-    color: var(--text-primary);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-pill);
-    padding: 0 18px;
-    height: 42px;
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: var(--shadow-card);
-    transition: background .18s var(--ease-smooth), border-color .18s, transform .24s var(--ease-spring), box-shadow .18s;
-    white-space: nowrap;
-  }
-  .btn-outlined:hover {
-    background: var(--surface-subtle);
-    border-color: rgba(59, 108, 230, 0.28);
-    transform: translateY(-1px);
-  }
-  .btn-outlined:active { transform: scale(0.96); }
-  .btn-outlined:disabled { opacity: .4; cursor: default; transform: none; pointer-events: none; }
-  .btn-outlined .material-icons-round { font-size: 18px; color: var(--text-secondary); }
-
-  /* ── 视图切换分段胶囊 ── */
-  .view-toggle {
-    display: inline-flex;
-    padding: 3px;
-    gap: 2px;
-    background: var(--surface-card);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-card);
-  }
-  .view-toggle-btn {
-    width: 38px;
-    height: 34px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--text-secondary);
-    transition: background .18s var(--ease-smooth), color .18s, transform .22s var(--ease-spring);
-  }
-  .view-toggle-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
-  .view-toggle-btn.active {
-    background: var(--cta-bg);
-    color: var(--cta-text);
-  }
-  .view-toggle-btn .material-icons-round { font-size: 19px; }
-
-  /* ── 横向操作栏（独立圆角卡片） ── */
-  .action-bar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--surface-card);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: 18px;
-    padding: 6px 10px;
-    min-height: 48px;
-    flex-wrap: wrap;
-    box-shadow: var(--shadow-card);
-    min-width: 0;
-  }
-  .action-bar:empty { display: none; }
-  .action-bar.download-only { display: none; }
-  .action-bar.download-only.has-download { display: flex; }
-  .action-bar-count {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    padding: 0 8px;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .action-bar-divider {
-    width: 1px;
-    height: 22px;
-    background: var(--border-card);
-    margin: 0 4px;
-    flex-shrink: 0;
-  }
-  .action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border: none;
-    background: transparent;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    transition: background .16s var(--ease-smooth), color .16s, transform .2s var(--ease-spring);
-    white-space: nowrap;
-  }
-  .action-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
-  .action-btn:active { transform: scale(0.96); }
-  .action-btn .material-icons-round { font-size: 17px; }
-  .action-btn.danger:hover { color: var(--danger-muted); background: var(--danger-soft); }
-  .action-btn:disabled { opacity: .36; cursor: default; pointer-events: none; }
-
-  /* ── 下载进度条（柔光单色渐变） ── */
-  .download-progress {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    min-width: 240px;
-    max-width: 520px;
-    flex: 1 1 320px;
-    padding: 2px 6px;
-  }
-  .download-progress.open { display: flex; }
-  .download-progress .material-icons-round { font-size: 18px; color: var(--accent-mono); flex: 0 0 auto; }
-  .download-progress-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
-  .download-progress-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: 12px; }
-  .download-progress-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-weight: 600; }
-  .download-progress-stats { color: var(--text-secondary); white-space: nowrap; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-  .download-progress-bar { height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: var(--surface-subtle); }
-  .download-progress-fill {
-    width: 0%;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));
-    transition: width .15s linear;
-  }
-  .download-progress.done .download-progress-fill { background: var(--cta-bg); }
-  .download-progress.error .download-progress-fill { background: var(--danger-muted); }
-
-  /* ── 文件网格（独立 22px 哑光大圆角卡片 + 60ms 交错入场） ── */
-  .file-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-    gap: 14px;
-    min-width: 0;
-  }
-  .file-card {
-    background: var(--surface-card);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    padding: 18px;
-    cursor: pointer;
-    box-shadow: var(--shadow-card);
-    transition: transform .28s var(--ease-spring), box-shadow .24s var(--ease-smooth), border-color .2s, background .2s;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    position: relative;
-    user-select: none;
-    min-width: 0;
-    animation: monoCardIn .42s var(--ease-expo) backwards;
-  }
-  .file-card:nth-child(1) { animation-delay: 0ms; }
-  .file-card:nth-child(2) { animation-delay: 45ms; }
-  .file-card:nth-child(3) { animation-delay: 90ms; }
-  .file-card:nth-child(4) { animation-delay: 135ms; }
-  .file-card:nth-child(5) { animation-delay: 180ms; }
-  .file-card:nth-child(6) { animation-delay: 225ms; }
-  .file-card:nth-child(7) { animation-delay: 270ms; }
-  .file-card:nth-child(8) { animation-delay: 315ms; }
-  .file-card:nth-child(n+9) { animation-delay: 340ms; }
-
-  @keyframes monoCardIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .file-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: rgba(59, 108, 230, 0.22);
-  }
-  .file-card:active { transform: scale(0.985); }
-  .file-card.selected {
-    border-color: var(--accent-mono);
-    background: var(--surface-card);
-    box-shadow: 0 0 0 2px var(--accent-mono-soft), var(--shadow-card-hover);
-  }
-  .file-card.cut, .file-list tr.cut { opacity: .48; }
-
-  .file-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 24px;
-  }
-  .file-card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-inner);
-    background: var(--surface-subtle);
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    flex-shrink: 0;
-  }
-  .file-card-icon.is-folder {
-    background: var(--accent-mono-soft);
-    color: var(--accent-mono);
-  }
-  .file-card-name {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    line-height: 1.45;
-    word-break: break-word;
-  }
-  .file-card-meta {
-    font-size: 12px;
-    color: var(--text-muted);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-top: auto;
-    font-variant-numeric: tabular-nums;
-  }
-  .file-card-actions {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    display: flex;
-    gap: 2px;
-    opacity: 0;
-    transition: opacity .16s var(--ease-smooth);
-  }
-  .file-card:hover .file-card-actions,
-  .file-card.selected .file-card-actions { opacity: 1; }
-
-  /* 圆形选择框 */
-  .row-check {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1.5px solid var(--text-muted);
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex: none;
-    padding: 0;
-    transition: background .16s, border-color .16s, transform .2s var(--ease-spring);
-  }
-  .row-check:hover { border-color: var(--text-primary); }
-  .row-check .material-icons-round { font-size: 14px; visibility: hidden; }
-  .row-check.on, .row-check.partial {
-    background: var(--cta-bg);
-    border-color: var(--cta-bg);
-    color: var(--cta-text);
-  }
-  .row-check.on .material-icons-round,
-  .row-check.partial .material-icons-round { visibility: visible; }
-
-  /* ── 文件列表视图（独立 22px 圆角卡片容器） ── */
-  #fileList {
-    background: var(--surface-card);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    overflow-x: auto;
-    min-width: 0;
-  }
-  .file-list { width: 100%; border-collapse: collapse; }
-  .file-list th {
-    text-align: left;
-    padding: 13px 16px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border-card);
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-  }
-  .file-list th:hover { color: var(--text-primary); }
-  .file-list th .th-inner { display: inline-flex; align-items: center; gap: 4px; }
-  .file-list td {
-    padding: 11px 16px;
-    border-bottom: 1px solid var(--border-card);
-    vertical-align: middle;
-  }
-  .file-list tbody tr:last-child td { border-bottom: none; }
-  .file-list tbody tr { transition: background .15s; cursor: pointer; }
-  .file-list tbody tr:hover td { background: var(--surface-hover); }
-  .file-list tbody tr.selected td { background: var(--accent-mono-soft); }
-  .file-row-checkcell { width: 46px; }
-  .file-row-icon { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .file-row-icon .folder-icon { color: var(--accent-mono); font-size: 22px; }
-  .file-row-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-primary);
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 420px;
-  }
-  .file-row-name:hover { color: var(--accent-mono); }
-  .file-row-meta {
-    font-size: 13px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .file-row-actions { opacity: 0; display: flex; gap: 4px; justify-content: flex-end; transition: opacity .15s; }
-  .file-list tr:hover .file-row-actions { opacity: 1; }
-
-  /* ── 空状态卡片 ── */
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    min-height: 360px;
-    padding: 64px 24px;
-    gap: 12px;
-    background: var(--surface-card);
-    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    color: var(--text-secondary);
-    text-align: center;
-  }
-  .empty-state > .material-icons-round { font-size: 64px; opacity: .38; color: var(--accent-mono); }
-  .empty-state h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
-  .empty-state p { font-size: 14px; max-width: 320px; line-height: 1.55; }
-
-  /* ── 弹窗（局部轻量亚克力遮罩 + 24px 大圆角卡片） ── */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    background: rgba(7, 9, 16, 0.44);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .22s var(--ease-smooth);
-  }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
-  .modal {
-    background: var(--surface-modal);
-    border: 1px solid var(--border-card);
-    border-radius: 24px;
-    width: 100%;
-    max-width: 500px;
-    box-shadow: var(--shadow-modal);
-    transform: translateY(16px) scale(.97);
-    transition: transform .3s var(--ease-expo);
-    overflow: hidden;
-  }
-  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
-  .modal-header {
-    padding: 22px 24px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .modal-header .material-icons-round { color: var(--accent-mono); }
-  .modal-title {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
-  }
-  .modal-body { padding: 4px 24px 18px; }
-  .modal-footer {
-    padding: 12px 24px 20px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  /* ── 分享弹窗 ── */
-  #shareModal .modal { max-width: 720px; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
-  #shareModal .modal-body { overflow-y: auto; min-height: 0; }
-  #shareModal .modal-header, #shareModal .modal-footer { flex-shrink: 0; }
-  #shareModal .share-records { max-height: none; overflow: visible; }
-  #shareModal .share-record-meta { overflow-wrap: anywhere; }
-  .share-summary {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-inner);
-    background: var(--surface-subtle);
-  }
-  .share-summary .material-icons-round { color: var(--accent-mono); }
-  .share-summary-main { min-width: 0; flex: 1; }
-  .share-summary-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
-  .share-summary-path { font-size: 14px; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .share-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .share-form-grid .full { grid-column: 1 / -1; }
-  .share-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
-  .share-result {
-    display: none;
-    margin-top: 16px;
-    padding: 14px;
-    border: 1px solid rgba(59, 108, 230, 0.25);
-    border-radius: var(--radius-inner);
-    background: var(--accent-mono-soft);
-  }
-  .share-result.open { display: block; }
-  .share-link-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-  .share-link-row .text-field { flex: 1; min-width: 0; }
-  .share-records {
-    margin-top: 18px;
-    border-top: 1px solid var(--border-card);
-    padding-top: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 260px;
-    overflow-y: auto;
-  }
-  .share-record-row {
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-inner);
-    padding: 12px 14px;
-    background: var(--surface-subtle);
-  }
-  .share-record-row.editing { border-color: var(--accent-mono); background: var(--accent-mono-soft); }
-  .share-record-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .share-record-url {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--accent-mono);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .share-record-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.55; font-variant-numeric: tabular-nums; }
-  .share-record-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .share-record-actions .btn-outlined { height: 32px; padding: 0 12px; font-size: 12px; box-shadow: none; }
-  .share-record-empty {
-    padding: 16px;
-    border: 1px dashed var(--border-card);
-    border-radius: var(--radius-inner);
-    color: var(--text-muted);
-    font-size: 13px;
-    text-align: center;
-  }
-
-  /* ── 上传区域 ── */
-  .upload-zone {
-    border: 1.5px dashed var(--border-card);
-    border-radius: 18px;
-    background: var(--surface-subtle);
-    padding: 36px 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color .18s, background .18s, transform .22s var(--ease-spring);
-    margin-bottom: 16px;
-  }
-  .upload-zone:hover, .upload-zone.drag-over {
-    border-color: var(--accent-mono);
-    background: var(--accent-mono-soft);
-  }
-  .upload-zone .material-icons-round { font-size: 44px; color: var(--accent-mono); margin-bottom: 10px; }
-  .upload-zone h4 { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
-  .upload-zone p { font-size: 13px; color: var(--text-secondary); }
-
-  /* ── 预览弹窗 ── */
-  .preview-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 220;
-    background: rgba(7, 9, 16, 0.58);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .22s var(--ease-smooth);
-  }
-  .preview-overlay.open { opacity: 1; pointer-events: all; }
-  .preview-modal {
-    background: var(--surface-modal);
-    border: 1px solid var(--border-card);
-    border-radius: 24px;
-    width: min(1100px, 96vw);
-    height: 88dvh;
-    max-height: 94dvh;
-    box-shadow: var(--shadow-modal);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .preview-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border-card);
-    flex-shrink: 0;
-  }
-  .preview-title {
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .preview-header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .preview-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: var(--surface-subtle);
-  }
-  .preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 12px; }
-  .preview-body video { max-width: 100%; max-height: 100%; width: 100%; padding: 12px; }
-  .preview-body audio { width: 80%; padding: 0 24px; }
-  .preview-body iframe, .preview-body embed { width: 100%; height: 100%; border: none; }
-  .preview-body .preview-text-wrap { width: 100%; height: 100%; overflow: auto; padding: 18px 24px; align-self: stretch; }
-  .preview-body .preview-text-wrap pre {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.65;
-    white-space: pre;
-    overflow: visible;
-    color: var(--text-primary);
-    margin: 0;
-  }
-  .preview-loading, .preview-unavailable {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    color: var(--text-secondary);
-    padding: 24px;
-    text-align: center;
-  }
-  .preview-unavailable .material-icons-round { font-size: 56px; opacity: .38; }
-  .preview-unavailable h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--text-primary); }
-  .preview-unavailable p { font-size: 14px; max-width: 360px; }
-
-  /* ── 代码编辑器（克制冷调高亮） ── */
-  .code-editor { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface-card); }
-  .code-toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border-card); font-size: 12px; flex-wrap: wrap; }
-  .code-status { flex: 1; color: var(--text-secondary); }
-  .code-surface { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .code-surface pre, .code-surface textarea {
-    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 16px;
-    font: 13.5px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
-    letter-spacing: normal; tab-size: 4; white-space: pre; overflow: auto; text-align: left; border-radius: 0;
-  }
-  .code-surface pre { pointer-events: none; color: var(--text-primary); background: transparent; }
-  .code-surface textarea { resize: none; background: transparent; color: transparent; caret-color: var(--text-primary); -webkit-text-fill-color: transparent; outline: none; }
-  .code-surface textarea::selection { background: var(--accent-mono-soft); }
-  .tok-comment { color: var(--text-muted); font-style: italic; }
-  .tok-string { color: #3D5A80; }
-  .tok-keyword { color: var(--accent-mono); font-weight: 600; }
-  .tok-number { color: #2B59C3; }
-  .tok-key { color: var(--text-primary); font-weight: 600; }
-  html[data-theme="dark"] .tok-string { color: #9BB8E0; }
-  html[data-theme="dark"] .tok-number { color: #9CB9FF; }
-
-  /* ── 上传进度条 ── */
-  .progress-list { display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto; }
-  .progress-item { display: flex; flex-direction: column; gap: 6px; }
-  .progress-item-name { font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
-  .upload-item { flex-wrap: wrap; }
-  .upload-item-pct { min-width: 160px; width: auto; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
-  .progress-bar { height: 8px; background: var(--surface-subtle); border-radius: var(--radius-pill); overflow: hidden; }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));
-    border-radius: var(--radius-pill);
-    transition: width .25s var(--ease-smooth);
-  }
-  .progress-fill.done { background: var(--cta-bg); }
-  .progress-fill.error { background: var(--danger-muted); }
-
-  /* ── 输入框（14px 圆角 + 微凹底色） ── */
-  .text-field {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-inner);
-    font-family: var(--font-body);
-    font-size: 14px;
-    color: var(--text-primary);
-    background: var(--surface-subtle);
-    outline: none;
-    transition: border-color .18s, box-shadow .18s, background .18s;
-  }
-  .text-field:focus {
-    background: var(--surface-card);
-    border-color: var(--accent-mono);
-    box-shadow: 0 0 0 3px var(--accent-mono-soft);
-  }
-  .field-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 6px;
-    text-align: left;
-  }
-
-  /* ── 悬浮通知胶囊 Snackbar ── */
-  .snackbar {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(96px);
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    border-radius: var(--radius-pill);
-    padding: 12px 22px;
-    font-size: 14px;
-    font-weight: 500;
-    z-index: 320;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: var(--cta-shadow);
-    transition: transform .32s var(--ease-spring);
-    white-space: nowrap;
-    max-width: calc(100vw - 32px);
-  }
-  .snackbar.show { transform: translateX(-50%) translateY(0); }
-  .snackbar-action {
-    color: var(--accent-mono-light);
-    font-weight: 600;
-    cursor: pointer;
-    background: none;
-    border: none;
-    font-size: 14px;
-  }
-
-  /* ── 登录页 / 分享密码页（独立 28px Hero Card 落于氛围天空上） ── */
-  .login-wrap {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    position: relative;
-    overflow: hidden;
-    padding: 24px;
-  }
-  .login-bg-image {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .login-theme-toggle {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 10;
-  }
-  .login-card {
-    background: var(--surface-card);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-outer);
-    padding: 40px 34px 34px;
-    width: 408px;
-    max-width: 100%;
-    box-shadow: var(--shadow-modal);
-    text-align: center;
-    position: relative;
-    z-index: 1;
-    animation: monoCardIn .48s var(--ease-expo) backwards;
-  }
-  .login-logo { margin-bottom: 28px; }
-  .login-logo .logo-icon {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 16px;
-    border-radius: 18px;
-    font-size: 28px;
-    background: var(--accent-mono-soft);
-    color: var(--accent-mono);
-    border: 1px solid rgba(59, 108, 230, 0.16);
-    box-shadow: none;
-  }
-  .login-logo .logo-icon-custom { background: transparent; border-color: var(--border-card); }
-  .login-title {
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text-primary);
-    margin-bottom: 6px;
-  }
-  .login-sub { color: var(--text-secondary); font-size: 14px; }
-  .login-btn {
-    width: 100%;
-    height: 46px;
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    border: none;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
-    margin-top: 14px;
-    box-shadow: var(--cta-shadow);
-    transition: background .18s var(--ease-smooth), transform .24s var(--ease-spring);
-  }
-  .login-btn:hover { background: var(--cta-bg-hover); transform: translateY(-1px); }
-  .login-btn:active { transform: scale(0.97); }
-  .login-error { color: var(--danger-muted); font-size: 13px; margin-top: 8px; min-height: 20px; }
-
-  /* ── 右键上下文浮层（局部轻量亚克力） ── */
-  .context-menu {
-    position: fixed;
-    z-index: 250;
-    background: var(--surface-acrylic);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid var(--border-card);
-    border-radius: 18px;
-    box-shadow: var(--shadow-modal);
-    padding: 6px;
-    min-width: 186px;
-    display: none;
-  }
-  .context-menu.open { display: block; animation: monoCardIn .18s var(--ease-expo); }
-  .context-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--text-primary);
-    transition: background .14s;
-  }
-  .context-menu-item:hover { background: var(--surface-hover); }
-  .context-menu-item.danger { color: var(--danger-muted); }
-  .context-menu-item .material-icons-round { font-size: 18px; color: var(--text-secondary); }
-  .context-menu-item.danger .material-icons-round { color: var(--danger-muted); }
-  .context-menu-divider { height: 1px; background: var(--border-card); margin: 4px 8px; }
-
-  /* ── 存储空间信息卡（侧边栏底部微凹子模块） ── */
-  .storage-info {
-    padding: 14px;
-    margin-top: auto;
-    border: 1px solid var(--border-card);
-    border-radius: 16px;
-    background: var(--surface-subtle);
-    text-align: left;
-    width: 100%;
-    cursor: pointer;
-    transition: background .18s, border-color .18s;
-  }
-  .storage-info:hover { border-color: rgba(59, 108, 230, 0.24); }
-  .storage-bar {
-    height: 8px;
-    background: var(--border-card);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
-    margin: 8px 0;
-  }
-  .storage-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light));
-    border-radius: var(--radius-pill);
-    transition: width .4s var(--ease-expo);
-  }
-  .storage-text { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .storage-details { display: none; margin-top: 12px; gap: 10px; flex-direction: column; }
-  .storage-info.expanded .storage-details { display: flex; }
-  .storage-node-name { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-  .storage-node-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-  /* ── 底部居中悬浮选择胶囊（高对比纯黑 / 珍珠白极性反转） ── */
-  .selection-bar {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    z-index: 160;
-    transform: translateX(-50%) translateY(120px);
-    width: max-content;
-    max-width: calc(100vw - 24px);
-    min-height: 52px;
-    padding: 6px 12px;
-    gap: 4px;
-    display: flex;
-    align-items: center;
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--cta-shadow);
-    overflow-x: auto;
-    visibility: hidden;
-    transition: transform .32s var(--ease-spring), visibility .32s;
-  }
-  .selection-bar.open { transform: translateX(-50%) translateY(0); visibility: visible; }
-  .selection-bar-count {
-    flex: none;
-    padding: 0 10px;
-    font-family: var(--font-display);
-    font-size: 13.5px;
-    font-weight: 600;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .selection-bar .icon-btn { color: var(--cta-text); width: 36px; height: 36px; }
-  .selection-bar .icon-btn:hover { background: rgba(128, 140, 168, 0.22); color: var(--cta-text); }
-
-  /* ── 存储节点 & R2 文件浏览器 ── */
-  .node-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-  .node-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-inner);
-    background: var(--surface-subtle);
-  }
-  .node-row-main { flex: 1; min-width: 0; }
-  .node-row-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
-  .node-row-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .node-row-bar { height: 6px; background: var(--border-card); border-radius: var(--radius-pill); overflow: hidden; margin-top: 8px; }
-  .node-row-fill { height: 100%; background: linear-gradient(90deg, var(--accent-mono), var(--accent-mono-light)); border-radius: var(--radius-pill); }
-  .node-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .node-form-grid .full { grid-column: 1 / -1; }
-
-  .r2file-view { display: none; flex-direction: column; gap: 0; }
-  .r2file-view.open { display: flex; }
-  .r2file-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .r2file-toolbar .node-row-title { flex: 1; }
-  .r2file-list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
-  .r2file-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    color: var(--text-primary);
-  }
-  .r2file-row:hover { background: var(--surface-hover); }
-  .r2file-key { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .r2file-size { font-size: 12px; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-  .r2file-stats { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-  .r2file-load-more { text-align: center; margin-top: 4px; }
-  .r2file-load-more button {
-    padding: 7px 20px;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-pill);
-    background: var(--surface-subtle);
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-primary);
-    transition: background .16s;
-  }
-  .r2file-load-more button:hover { background: var(--surface-hover); }
-  .r2file-load-more button:disabled { opacity: .38; cursor: default; }
-
-  /* ── 孤儿文件清扫 ── */
-  .orphan-list { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; margin-bottom: 12px; }
-  .orphan-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: background .14s, border-color .14s;
-    border: 1px solid transparent;
-  }
-  .orphan-row:hover { background: var(--surface-hover); }
-  .orphan-row:has(input:checked) { background: var(--accent-mono-soft); border-color: rgba(59, 108, 230, 0.35); }
-  .orphan-check { width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent-mono); }
-  .orphan-key { flex: 1; min-width: 0; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .orphan-size { font-size: 12px; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-  .orphan-select-all { display: flex; align-items: center; gap: 8px; padding: 4px 12px; margin-bottom: 4px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
-  .orphan-stats { font-size: 12px; color: var(--text-secondary); padding: 0 12px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-
-  /* ── 界面设置弹窗 ── */
-  #settingsModal .modal { max-width: 600px; max-height: 90dvh; overflow-y: auto; }
-  .bg-preview {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: var(--surface-subtle) center / cover no-repeat;
-    border: 1px solid var(--border-card);
-    border-radius: 16px;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted);
-    font-size: 13px;
-  }
-  .settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .settings-sliders {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-card);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .slider-row { display: flex; flex-direction: column; gap: 8px; }
-  .slider-row-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .slider-row-head .field-label { margin-bottom: 0; }
-  .slider-val {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    background: var(--surface-subtle);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-pill);
-    padding: 2px 10px;
-    font-variant-numeric: tabular-nums;
-  }
-  .mono-range {
-    width: 100%;
-    height: 6px;
-    accent-color: var(--accent-mono);
-    cursor: pointer;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── 极简页脚 ── */
-  .foot-bar {
-    background: transparent;
-    border-top: none;
-    padding: 8px 20px 14px;
-    font-size: 12px;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    text-align: center;
-    line-height: 1.5;
-    flex-shrink: 0;
-  }
-  .foot-bar a { color: var(--text-secondary); text-decoration: none; font-weight: 500; transition: color .15s; }
-  .foot-bar a:hover { color: var(--accent-mono); }
-  .foot-bar-sep { opacity: .4; user-select: none; }
-
-  /* ── 版本检查提示 ── */
-  .version-info {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    position: relative;
-    color: inherit;
-    padding-top: 6px;
-    margin-top: -6px;
-  }
-  .version-info:hover { color: var(--text-primary); }
-  .version-badge {
-    display: none;
-    font-size: 10px;
-    font-weight: 700;
-    background: var(--accent-mono);
-    color: #fff;
-    border-radius: var(--radius-pill);
-    padding: 1px 7px;
-    line-height: 1.6;
-    white-space: nowrap;
-  }
-  .version-badge.show { display: inline; }
-  .version-info::before { content: ''; position: absolute; bottom: 100%; left: 0; right: 0; height: 22px; background: transparent; }
-  .version-tooltip {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%) translateY(6px);
-    background: var(--surface-card);
-    border: 1px solid var(--border-card);
-    border-radius: 16px;
-    box-shadow: var(--shadow-modal);
-    padding: 14px 16px;
-    min-width: 260px;
-    z-index: 500;
-    text-align: left;
-    cursor: default;
-    transition: opacity .2s ease, visibility .2s ease, transform .22s var(--ease-expo);
-    transition-delay: .25s;
-  }
-  .version-info:hover .version-tooltip {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
-    transition-delay: 0s;
-  }
-  .version-tooltip-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
-  .version-tooltip-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }
-  .version-tooltip-link { font-size: 12px; color: var(--accent-mono); text-decoration: none; font-weight: 600; }
-  .version-tooltip-link:hover { text-decoration: underline; }
-
-  /* ── 全端响应式（防撑破、零横向溢出） ── */
-  @media (max-width: 768px) {
-    .app-bar { height: 60px; padding: 0 14px; gap: 10px; }
-    .app-bar-title { max-width: 44vw; font-size: 17px; }
-    .app-bar-actions { gap: 5px; }
-    .app-bar-actions .icon-btn { width: 34px; height: 34px; }
-    .layout { padding: 4px 12px 12px; gap: 0; }
-    .sidebar { display: none; }
-    .main { padding: 0 0 84px; gap: 12px; }
-    .file-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }
-    .file-card { padding: 14px; border-radius: 18px; }
-    .file-card-actions { opacity: 1; }
-    .action-bar { flex-wrap: nowrap; overflow-x: auto; padding: 6px 8px; }
-    .action-btn { flex-shrink: 0; padding: 6px 9px; }
-    .action-btn span:not(.material-icons-round) { display: none; }
-    .download-progress { min-width: 100%; margin-left: 0; }
-    .preview-overlay { padding: 6px; }
-    .preview-modal { width: 100%; height: 94dvh; border-radius: 20px; }
-    .preview-header { padding: 12px 14px; }
-    .selection-bar { bottom: 14px; padding: 5px 8px; }
-    .selection-bar-count { font-size: 12px; padding: 0 6px; }
-    .selection-bar .icon-btn { width: 34px; height: 34px; }
-    .login-theme-toggle { top: 14px; right: 14px; }
-    .login-card { padding: 32px 24px; border-radius: 24px; }
-    .upload-item-pct { width: 100%; text-align: left; }
-    .foot-bar { padding: 6px 14px 10px; gap: 6px; }
-    .foot-bar-sep { display: none; }
-  }
-  @media (max-width: 640px) {
-    .share-form-grid { grid-template-columns: 1fr; }
-    .share-link-row { flex-direction: column; align-items: stretch; }
-  }
-  @media (max-width: 560px) {
-    .node-form-grid { grid-template-columns: 1fr; }
-  }
-
-  /* ── 完整遵守 prefers-reduced-motion ── */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-</style>
-</head>
-<body>
-${content}
-
-<footer class="foot-bar">
-  <span class="version-info" id="versionInfo" title="检查更新">
-    <span>v1.3.0</span>
-    <span class="version-badge" id="versionBadge">有新版本</span>
-    <span class="version-tooltip" id="versionTooltip">
-      <div class="version-tooltip-title">版本更新检查</div>
-      <div class="version-tooltip-body" id="versionTooltipBody">正在检查...</div>
-      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/jolin1314joker/R2-Cloud-Drive-Mono" target="_blank" rel="noopener noreferrer">前往 GitHub 查看 →</a>
-    </span>
-  </span>
-  <span class="foot-bar-sep">|</span>
-  <a href="https://github.com/jolin1314joker/R2-Cloud-Drive-Mono" target="_blank" rel="noopener noreferrer">R2 Cloud Drive</a>
-  <span class="foot-bar-sep">|</span>
-  <span>用户存储之内容需符合当地法律法规，本程序不承担法律责任。</span>
-</footer>
-
-<div class="snackbar" id="snackbar">
-  <span id="snackbar-msg"></span>
-  <button class="snackbar-action" onclick="hideSnackbar()" style="display:none" id="snackbar-action-btn"></button>
-</div>
-
-<div class="preview-overlay" id="previewOverlay" onclick="if(event.target===this)closePreview()">
-  <div class="preview-modal">
-    <div class="preview-header">
-      <span class="material-icons-round" style="color:var(--primary)">visibility</span>
-      <span class="preview-title" id="previewTitle">预览</span>
-      <div class="preview-header-actions">
-        <button class="icon-btn" id="previewDlBtn" title="下载" onclick="doPreviewDownload()">
-          <span class="material-icons-round">download</span>
-        </button>
-        <button class="icon-btn" onclick="closePreview()" title="关闭">
-          <span class="material-icons-round">close</span>
-        </button>
-      </div>
-    </div>
-    <div class="preview-body" id="previewBody">
-      <div class="preview-loading">
-        <span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span>
-        <p>加载中...</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="context-menu" id="contextMenu">
-  <div class="context-menu-item" onclick="ctxCopy()">
-    <span class="material-icons-round">content_copy</span><span>复制</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxCut()">
-    <span class="material-icons-round">content_cut</span><span>剪切</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxPaste()">
-    <span class="material-icons-round">content_paste</span><span>粘贴</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxShare()">
-    <span class="material-icons-round">ios_share</span><span>分享设置</span>
-  </div>
-  <div class="context-menu-divider"></div>
-  <div class="context-menu-item" onclick="ctxPreview()">
-    <span class="material-icons-round">visibility</span><span>预览</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxDownload()">
-    <span class="material-icons-round">download</span><span>下载</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxRename()">
-    <span class="material-icons-round">drive_file_rename_outline</span><span>重命名</span>
-  </div>
-  <div class="context-menu-item" onclick="ctxCopyLink()">
-    <span class="material-icons-round">link</span><span>复制链接</span>
-  </div>
-  <div class="context-menu-divider"></div>
-  <div class="context-menu-item danger" onclick="ctxDelete()">
-    <span class="material-icons-round">delete_outline</span><span>删除</span>
-  </div>
-</div>
-
-<script>
+const APP_JS = `
 // ── State ──
 let viewMode = localStorage.getItem('viewMode') || 'grid';
 let selectedFiles = new Set();
@@ -2165,6 +483,7 @@ function openPreview(path, name) {
   const overlay = document.getElementById('previewOverlay');
   document.getElementById('previewTitle').textContent = name;
   overlay.classList.add('open');
+  updatePreviewNavButtons(path, name);
   loadPreview(path, name);
 }
 
@@ -2210,6 +529,7 @@ function loadPreview(path, name) {
     vid.controls = true;
     vid.autoplay = true;
     vid.style.cssText = 'max-height:100%;max-width:100%';
+    attachMediaResume(vid, path);
     body.appendChild(vid);
 
   } else if (type === 'audio') {
@@ -2218,6 +538,7 @@ function loadPreview(path, name) {
     aud.controls = true;
     aud.autoplay = true;
     aud.style.cssText = 'width:100%';
+    attachMediaResume(aud, path);
     body.appendChild(aud);
 
   } else if (type === 'pdf') {
@@ -2339,8 +660,13 @@ function handleFolderClick(event, name, href) {
     // Single click: toggle select (to allow rename, copy, etc.)
     toggleSelect(name, event.currentTarget);
   } else if (event.detail === 2) {
-    // Double click: navigate into folder
-    location.href = href;
+    // Double click: navigate into folder without full reload
+    if (location.pathname === '/' || location.pathname === '') {
+      const nextPath = currentPath ? currentPath + '/' + name : name;
+      navigateToPath(nextPath, true);
+    } else {
+      location.href = href;
+    }
   }
 }
 
@@ -2654,10 +980,10 @@ async function pasteFiles() {
 }
 
 // ── Rename Selected ──
-function renameSelected() {
+async function renameSelected() {
   if (selectedFiles.size !== 1) { showSnackbar('请只选择一个文件进行重命名'); return; }
   const name = [...selectedFiles][0];
-  const newName = prompt('重命名为:', name);
+  const newName = await monoPrompt('重命名', '请输入新的名称', name);
   if (!newName || newName === name) return;
   const oldPath = currentPath ? currentPath + '/' + name : name;
   const newPath = currentPath ? currentPath + '/' + newName : newName;
@@ -2735,12 +1061,12 @@ function renderStorageDetails(nodes) {
     '</div>';
   }).join('');
 }
-function deleteSelected() {
+async function deleteSelected() {
   if (!selectedFiles.size) {
     openOrphanCleanup();
     return;
   }
-  if (!confirm('确定删除选中的 ' + selectedFiles.size + ' 个文件？')) return;
+  if (!await monoConfirm('确认删除', '确定删除选中的 ' + selectedFiles.size + ' 个项目？删除后将无法恢复。', { danger: true, okText: '删除' })) return;
   const paths = [...selectedFiles].map(name => currentPath ? currentPath + '/' + name : name);
   fetch('/api/delete-batch', {
     method: 'POST',
@@ -2831,7 +1157,7 @@ async function deleteSelectedOrphans() {
   if (!checks.length) return;
   const keys = [...checks].map(c => orphanScanResults[parseInt(c.dataset.index)]?.key).filter(Boolean);
   if (!keys.length) return;
-  if (!confirm('确定删除选中的 ' + keys.length + ' 个孤儿文件？此操作不可撤销。')) return;
+  if (!await monoConfirm('清扫孤儿文件', '确定永久删除选中的 ' + keys.length + ' 个孤儿文件？此操作不可撤销。', { danger: true, okText: '永久删除' })) return;
 
   const delBtn = document.getElementById('orphanDeleteBtn');
   const list = document.getElementById('orphanList');
@@ -2976,9 +1302,9 @@ function ctxDownload() {
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   startDownload(path, getFileSizeByName(ctxTarget));
 }
-function ctxRename() {
+async function ctxRename() {
   if (!ctxTarget) return;
-  const newName = prompt('重命名为:', ctxTarget);
+  const newName = await monoPrompt('重命名', '请输入新的名称', ctxTarget);
   if (!newName || newName === ctxTarget) return;
   const oldPath = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   const newPath = currentPath ? currentPath + '/' + newName : newName;
@@ -3148,7 +1474,7 @@ async function copyDownloadLink(url) {
     await navigator.clipboard.writeText(new URL(url, location.origin).href);
     showSnackbar('下载直链已复制');
   } catch {
-    window.prompt('请手动复制下载直链', new URL(url, location.origin).href);
+    await monoPrompt('复制下载直链', '请手动复制以下链接', new URL(url, location.origin).href);
   }
 }
 function shareMetaText(share) {
@@ -3172,6 +1498,8 @@ function renderShareRecords(shares = []) {
       const id = btn.dataset.shareId || '';
       const action = btn.dataset.shareAction || '';
       if (action === 'copy') copyShareRecordLink(id);
+      else if (action === 'markdown') copyShareRecordMarkdown(id);
+      else if (action === 'qr') openShareRecordQr(id);
       else if (action === 'download') {
         const share = shareRecordsCache.find(item => item.id === id);
         if (share?.downloadUrl) copyDownloadLink(share.downloadUrl);
@@ -3210,7 +1538,9 @@ function renderShareRecords(shares = []) {
     actions.className = 'share-record-actions';
     const actionDefs = [
       ['content_copy', '复制', 'copy'],
-      ['edit', '编辑', 'edit'],
+      ['code', 'Markdown', 'markdown'],
+      ['qr_code', '二维码', 'qr'],
+      ['drive_file_rename_outline', '编辑', 'edit'],
       ['refresh', '刷新链接', 'refresh'],
       ['link_off', '取消分享', 'delete']
     ];
@@ -3339,9 +1669,9 @@ function ctxShare() {
   if (!ctxTarget) return;
   createShareForPath(selectedPathFromName(ctxTarget));
 }
-function ctxDelete() {
+async function ctxDelete() {
   if (!ctxTarget) return;
-  if (!confirm('确定删除 "' + ctxTarget + '"？')) return;
+  if (!await monoConfirm('确认删除', '确定删除 "' + ctxTarget + '"？删除后将无法恢复。', { danger: true, okText: '删除' })) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   fetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE', headers: CSRF_HEADER })
     .then(r => r.ok ? (showSnackbar('已删除'), location.reload()) : showSnackbar('删除失败'));
@@ -3382,7 +1712,8 @@ function uploadFiles(files) {
     bar.append(fill); item.append(nameRow, bar);
     if (list) list.append(item);
 
-    const path = currentPath ? currentPath + '/' + file.name : file.name;
+    const relName = (file.webkitRelativePath && file.webkitRelativePath.includes('/')) ? file.webkitRelativePath.split('/').filter(Boolean).join('/') : file.name;
+    const path = currentPath ? currentPath + '/' + relName : relName;
     return uploadSingleFile(file, path, fill, pctSpan);
   });
 
@@ -3748,7 +2079,7 @@ async function saveStorageNode() {
   loadStorageNodes();
 }
 async function deleteStorageNode(id) {
-  if (!confirm('确定删除这个存储节点？')) return;
+  if (!await monoConfirm('删除存储节点', '确定移除这个存储节点配置？', { danger: true, okText: '删除' })) return;
   const res = await fetch('/api/storage-nodes?id=' + encodeURIComponent(id), { method: 'DELETE', headers: CSRF_HEADER });
   showSnackbar(res.ok ? '节点已删除' : '删除节点失败');
   loadStorageNodes();
@@ -4066,7 +2397,7 @@ async function handleBgFileInput(e) {
   } catch (err) { showSnackbar('设置壁纸失败：' + (err.message || '未知错误')); }
 }
 async function clearDriveBackground() {
-  if (!confirm('确定清除自定义壁纸？')) return;
+  if (!await monoConfirm('清除壁纸', '确定清除自定义壁纸并恢复默认单色氛围天空？', { okText: '清除' })) return;
   try {
     const res = await fetch('/api/ui-background', { method: 'DELETE', headers: CSRF_HEADER });
     if (!res.ok) throw new Error(await fetchErrorMessage(res, '清除失败'));
@@ -4078,8 +2409,8 @@ async function clearDriveBackground() {
 function logout() { fetch('/api/logout', { method: 'POST', headers: CSRF_HEADER }).then(() => location.href = '/login'); }
 
 // ── Version Check ──
-const CURRENT_VERSION = '1.3.0';
-const CURRENT_VERSION_CODE = 130;
+const CURRENT_VERSION = '1.4.0';
+const CURRENT_VERSION_CODE = 140;
 const VERSION_CHECK_URL = 'https://raw.githubusercontent.com/jolin1314joker/R2-Cloud-Drive-Mono/refs/heads/main/version.json';
 const VERSION_CHECK_INTERVAL = 30 * 60 * 1000; // 30 minutes between auto checks
 
@@ -4172,10 +2503,1019 @@ document.addEventListener('DOMContentLoaded', () => {
     e.stopPropagation();
     checkVersionUpdate(true);
   });
+  hydrateClientIcons(document.body);
+  startIconObserver();
+  initGlobalDragDrop();
+  initSpaPopstate();
 });
+
+// ══════════════════════════════════════════════════════════════
+// v1.4.0 Enhancements: Inline SVG Hydrator, Custom Dialogs,
+// Search/Filter, Unified Sort, Preview Nav, Media Resume,
+// Client-side ZIP Packager, Markdown/Local QR, SPA Navigation
+// ══════════════════════════════════════════════════════════════
+
+const CLIENT_SVG_PATHS = ${JSON.stringify(SVG_ICON_PATHS)};
+
+function renderClientSvg(name) {
+  const p = CLIENT_SVG_PATHS[name] || CLIENT_SVG_PATHS.insert_drive_file;
+  return '<svg class="mono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+}
+
+function hydrateClientIcons(root) {
+  if (!root) return;
+  const nodes = root.matches && root.matches('.material-icons-round') ? [root] : [...(root.querySelectorAll ? root.querySelectorAll('.material-icons-round') : [])];
+  for (const el of nodes) {
+    if (el.querySelector('svg')) continue;
+    const raw = (el.textContent || el.dataset.icon || '').trim();
+    if (!raw || !/^[a-z0-9_]+$/.test(raw)) continue;
+    el.dataset.icon = raw;
+    el.innerHTML = renderClientSvg(raw);
+  }
+}
+
+function startIconObserver() {
+  if (typeof MutationObserver === 'undefined' || window.__iconObserverStarted) return;
+  window.__iconObserverStarted = true;
+  const obs = new MutationObserver(mutations => {
+    for (const m of mutations) {
+      if (m.type === 'characterData' && m.target.parentElement?.classList?.contains('material-icons-round')) {
+        hydrateClientIcons(m.target.parentElement);
+      } else if (m.type === 'childList') {
+        for (const n of m.addedNodes) {
+          if (n.nodeType === 1) hydrateClientIcons(n);
+          else if (n.nodeType === 3 && m.target?.classList?.contains('material-icons-round')) hydrateClientIcons(m.target);
+        }
+      }
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
+// ── Custom Monochrome Confirm / Prompt Dialog ──
+let __monoDialogResolve = null;
+let __monoDialogMode = 'confirm';
+
+function monoConfirm(title, message, opts = {}) {
+  return new Promise(resolve => {
+    __monoDialogResolve = resolve;
+    __monoDialogMode = 'confirm';
+    const modal = document.getElementById('monoDialogModal');
+    const titleEl = document.getElementById('monoDialogTitle');
+    const msgEl = document.getElementById('monoDialogMsg');
+    const inputEl = document.getElementById('monoDialogInput');
+    const okBtn = document.getElementById('monoDialogOkBtn');
+    const iconEl = document.getElementById('monoDialogIcon');
+    if (!modal) { resolve(window.confirm(message)); return; }
+    if (titleEl) titleEl.textContent = title || '确认';
+    if (msgEl) msgEl.textContent = message || '';
+    if (inputEl) inputEl.style.display = 'none';
+    if (okBtn) {
+      okBtn.textContent = opts.okText || '确定';
+      okBtn.classList.toggle('is-danger', Boolean(opts.danger));
+    }
+    if (iconEl) {
+      iconEl.dataset.icon = opts.danger ? 'delete_outline' : 'check_circle';
+      iconEl.innerHTML = renderClientSvg(iconEl.dataset.icon);
+    }
+    modal.classList.add('open');
+  });
+}
+
+function monoPrompt(title, message, defaultValue = '') {
+  return new Promise(resolve => {
+    __monoDialogResolve = resolve;
+    __monoDialogMode = 'prompt';
+    const modal = document.getElementById('monoDialogModal');
+    const titleEl = document.getElementById('monoDialogTitle');
+    const msgEl = document.getElementById('monoDialogMsg');
+    const inputEl = document.getElementById('monoDialogInput');
+    const okBtn = document.getElementById('monoDialogOkBtn');
+    const iconEl = document.getElementById('monoDialogIcon');
+    if (!modal) { resolve(window.prompt(message, defaultValue)); return; }
+    if (titleEl) titleEl.textContent = title || '输入';
+    if (msgEl) msgEl.textContent = message || '';
+    if (inputEl) {
+      inputEl.style.display = 'block';
+      inputEl.value = defaultValue || '';
+      setTimeout(() => { inputEl.focus(); inputEl.select(); }, 60);
+    }
+    if (okBtn) {
+      okBtn.textContent = '确定';
+      okBtn.classList.remove('is-danger');
+    }
+    if (iconEl) {
+      iconEl.dataset.icon = 'drive_file_rename_outline';
+      iconEl.innerHTML = renderClientSvg('drive_file_rename_outline');
+    }
+    modal.classList.add('open');
+  });
+}
+
+function confirmMonoDialog() {
+  if (__monoDialogMode === 'prompt') {
+    const val = document.getElementById('monoDialogInput')?.value ?? '';
+    resolveMonoDialog(val);
+  } else {
+    resolveMonoDialog(true);
+  }
+}
+
+function resolveMonoDialog(value) {
+  document.getElementById('monoDialogModal')?.classList.remove('open');
+  const fn = __monoDialogResolve;
+  __monoDialogResolve = null;
+  if (fn) fn(__monoDialogMode === 'confirm' ? Boolean(value) : value);
+}
+
+// ── Unified Sort (Grid + List) ──
+function applySort(by, dir) {
+  sortBy = by || 'name';
+  sortDir = dir || 1;
+  const sel = document.getElementById('sortSelect');
+  if (sel) sel.value = sortBy;
+
+  const cmp = (a, b) => {
+    const aFolder = a.dataset.folder === '1' ? 0 : 1;
+    const bFolder = b.dataset.folder === '1' ? 0 : 1;
+    if (aFolder !== bFolder) return aFolder - bFolder;
+    if (sortBy === 'size') {
+      return ((parseInt(a.dataset.size || '0', 10) || 0) - (parseInt(b.dataset.size || '0', 10) || 0)) * sortDir;
+    }
+    if (sortBy === 'date') {
+      return String(a.dataset.date || '').localeCompare(String(b.dataset.date || '')) * sortDir;
+    }
+    return String(a.dataset.name || '').localeCompare(String(b.dataset.name || ''), 'zh-CN') * sortDir;
+  };
+
+  const grid = document.getElementById('fileGrid');
+  if (grid) {
+    [...grid.children].sort(cmp).forEach(el => grid.appendChild(el));
+  }
+  const tbody = document.querySelector('#fileList tbody');
+  if (tbody) {
+    [...tbody.querySelectorAll('tr')].sort(cmp).forEach(r => tbody.appendChild(r));
+  }
+}
+
+function toggleSortDir() {
+  sortDir = sortDir * -1;
+  applySort(sortBy, sortDir);
+  showSnackbar(sortDir > 0 ? '已切换为升序' : '已切换为降序');
+}
+
+// ── Search & Type Filter (Feature #1) ──
+let activeTypeFilter = 'all';
+let isGlobalSearchMode = false;
+
+const TYPE_EXT_MAP = {
+  image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'],
+  video: ['mp4', 'webm', 'ogg', 'avi', 'mov', 'mkv'],
+  audio: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'opus'],
+  doc: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'log', 'js', 'ts', 'py', 'json', 'html', 'css'],
+  archive: ['zip', 'tar', 'gz', 'rar', '7z']
+};
+
+function matchesTypeFilter(name, isFolder) {
+  if (activeTypeFilter === 'all') return true;
+  if (isFolder) return false;
+  const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+  return (TYPE_EXT_MAP[activeTypeFilter] || []).includes(ext);
+}
+
+function setTypeFilter(type) {
+  activeTypeFilter = type || 'all';
+  document.querySelectorAll('#typeFilterPills .filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === activeTypeFilter);
+  });
+  applyClientFilter();
+}
+
+function applyClientFilter() {
+  const input = document.getElementById('driveSearchInput');
+  const q = (input?.value || '').trim().toLowerCase();
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('show', Boolean(q || isGlobalSearchMode));
+
+  const filterEl = (el) => {
+    const name = (el.dataset.name || '').toLowerCase();
+    const isFolder = el.dataset.folder === '1';
+    const okQ = !q || name.includes(q);
+    const okT = matchesTypeFilter(el.dataset.name || '', isFolder);
+    el.style.display = (okQ && okT) ? '' : 'none';
+  };
+
+  document.querySelectorAll('#fileGrid .file-card').forEach(filterEl);
+  document.querySelectorAll('#fileList tbody tr').forEach(filterEl);
+}
+
+async function runGlobalSearch() {
+  const input = document.getElementById('driveSearchInput');
+  const q = (input?.value || '').trim();
+  if (!q) { clearDriveSearch(); return; }
+  showSnackbar('正在全盘搜索 "' + q + '"...');
+  try {
+    const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+    if (!res.ok) throw new Error('搜索失败');
+    const data = await res.json();
+    isGlobalSearchMode = true;
+    document.getElementById('searchClearBtn')?.classList.add('show');
+    renderDirectoryView([], (data.files || []).map(f => ({
+      name: f.path,
+      displayName: f.name,
+      size: f.size,
+      uploaded: f.uploaded,
+      isSearchResult: true
+    })), currentPath, true);
+    showSnackbar('找到 ' + (data.files || []).length + ' 个匹配文件');
+  } catch (err) {
+    showSnackbar('全盘搜索失败：' + (err.message || '未知错误'));
+  }
+}
+
+function clearDriveSearch() {
+  const input = document.getElementById('driveSearchInput');
+  if (input) input.value = '';
+  document.getElementById('searchClearBtn')?.classList.remove('show');
+  if (isGlobalSearchMode) {
+    isGlobalSearchMode = false;
+    navigateToPath(currentPath, false);
+  } else {
+    applyClientFilter();
+  }
+}
+
+// ── Preview Prev/Next Switching (Feature #2) ──
+let previewableFiles = [];
+let previewCurrentIdx = -1;
+
+function collectPreviewableFiles() {
+  const cards = [...document.querySelectorAll('#fileGrid .file-card')].filter(c => c.dataset.folder !== '1' && c.style.display !== 'none');
+  return cards.map(c => {
+    const name = c.dataset.name || '';
+    const path = c.dataset.fullpath || (currentPath ? currentPath + '/' + name : name);
+    return { path, name };
+  }).filter(item => getPreviewType(item.name) !== 'other');
+}
+
+function updatePreviewNavButtons(path, name) {
+  previewableFiles = collectPreviewableFiles();
+  previewCurrentIdx = previewableFiles.findIndex(item => item.path === path || item.name === name);
+  const prevBtn = document.getElementById('previewPrevBtn');
+  const nextBtn = document.getElementById('previewNextBtn');
+  const show = previewableFiles.length > 1 && previewCurrentIdx !== -1;
+  if (prevBtn) prevBtn.classList.toggle('show', show);
+  if (nextBtn) nextBtn.classList.toggle('show', show);
+}
+
+function stepPreview(delta) {
+  if (!previewableFiles.length || previewCurrentIdx === -1) return;
+  previewCurrentIdx = (previewCurrentIdx + delta + previewableFiles.length) % previewableFiles.length;
+  const item = previewableFiles[previewCurrentIdx];
+  if (item) openPreview(item.path, item.name);
+}
+
+// ── Video / Audio Resume Playback (Feature #6) ──
+function formatMediaTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+function attachMediaResume(el, path) {
+  const key = 'mediaPos:' + path;
+  let lastSaved = 0;
+  el.addEventListener('loadedmetadata', () => {
+    try {
+      const saved = parseFloat(localStorage.getItem(key) || '0');
+      if (saved > 5 && Number.isFinite(el.duration) && saved < el.duration - 5) {
+        el.currentTime = saved;
+        showSnackbar('已从 ' + formatMediaTime(saved) + ' 继续播放');
+      }
+    } catch (_) {}
+  });
+  el.addEventListener('timeupdate', () => {
+    const now = Date.now();
+    if (now - lastSaved < 2500) return;
+    lastSaved = now;
+    try {
+      if (el.currentTime > 3) localStorage.setItem(key, String(Math.floor(el.currentTime)));
+    } catch (_) {}
+  });
+  el.addEventListener('ended', () => {
+    try { localStorage.removeItem(key); } catch (_) {}
+  });
+}
+
+// ── Global Drag & Drop + Folder Upload ──
+function handleFolderInput(e) {
+  if (e.target.files && e.target.files.length) {
+    uploadFiles(e.target.files);
+    e.target.value = '';
+  }
+}
+
+function initGlobalDragDrop() {
+  if (location.pathname !== '/' && location.pathname !== '') return;
+  const overlay = document.getElementById('globalDropOverlay');
+  if (!overlay) return;
+  let depth = 0;
+  window.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !e.dataTransfer.types || !e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    depth++;
+    overlay.classList.add('open');
+  });
+  window.addEventListener('dragover', e => {
+    if (!e.dataTransfer || !e.dataTransfer.types || !e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+  });
+  window.addEventListener('dragleave', () => {
+    depth = Math.max(0, depth - 1);
+    if (depth === 0) overlay.classList.remove('open');
+  });
+  window.addEventListener('drop', e => {
+    depth = 0;
+    overlay.classList.remove('open');
+    if (e.target && e.target.closest && e.target.closest('.upload-zone')) return;
+    const files = e.dataTransfer?.files;
+    if (files && files.length) {
+      e.preventDefault();
+      openUpload();
+      uploadFiles(files);
+    }
+  });
+}
+
+// ── Client-Side Pure-JS Multi-File Batch ZIP Packager (Feature #5) ──
+const __crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Bytes(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = __crcTable[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(entry.name);
+    const data = entry.data;
+    const crc = crc32Bytes(data);
+    const size = data.length;
+
+    const lh = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(lh);
+    lv.setUint32(0, 0x04034B50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lv.setUint16(8, 0, true);      // STORE (no compression)
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    new Uint8Array(lh, 30).set(nameBytes);
+    localParts.push(new Uint8Array(lh), data);
+
+    const ch = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(ch);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(ch, 46).set(nameBytes);
+    centralParts.push(new Uint8Array(ch));
+
+    offset += 30 + nameBytes.length + size;
+  }
+
+  let centralSize = 0;
+  for (const p of centralParts) centralSize += p.length;
+
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+}
+
+async function downloadSelectedAsZip() {
+  if (!selectedFiles.size) { showSnackbar('请先选择要打包下载的文件'); return; }
+  const names = [...selectedFiles].filter(name => {
+    const el = document.querySelector('#fileGrid .file-card[data-name="' + CSS.escape(name) + '"]');
+    return !el || el.dataset.folder !== '1';
+  });
+  if (!names.length) { showSnackbar('请至少选择一个文件（暂不支持直接打包文件夹）'); return; }
+  if (names.length === 1) {
+    const p = currentPath ? currentPath + '/' + names[0] : names[0];
+    startDownload(p, getFileSizeByName(names[0]));
+    return;
+  }
+
+  const totalSize = names.reduce((sum, n) => sum + (getFileSizeByName(n) || 0), 0);
+  const zipName = 'R2Drive-' + new Date().toISOString().slice(0, 10) + '.zip';
+  showDownloadProgress('正在打包 ' + names.length + ' 个文件...', totalSize);
+
+  try {
+    const entries = [];
+    let loaded = 0;
+    const speedTracker = trackTransferSpeed();
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const path = currentPath ? currentPath + '/' + name : name;
+      const res = await fetch(downloadUrl(path));
+      if (!res.ok) throw new Error('下载失败: ' + name);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      entries.push({ name, data: buf });
+      loaded += buf.length;
+      updateDownloadProgress('打包中 (' + (i + 1) + '/' + names.length + ') ' + name, loaded, Math.max(totalSize, loaded), speedTracker(loaded));
+    }
+    const blob = buildZipBlob(entries);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = zipName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    finishDownloadProgress(zipName, blob.size, true);
+    showSnackbar('已打包下载 ' + names.length + ' 个文件');
+  } catch (err) {
+    finishDownloadProgress(zipName, totalSize, false);
+    showSnackbar('打包失败：' + (err.message || '未知错误'));
+  }
+}
+
+// ── Markdown Link Copy & Pure-JS Local QR Code (Feature #6) ──
+function formatMarkdownLink(name, url) {
+  const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+  const isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext);
+  return (isImg ? '![' : '[') + (name || 'file') + '](' + url + ')';
+}
+
+async function copyCreatedShareMarkdown() {
+  const url = document.getElementById('shareLinkInput')?.value || '';
+  if (!url) return;
+  const target = document.getElementById('shareTargetPath')?.textContent || 'file';
+  const name = target.split('/').pop() || target;
+  await copyDownloadLink(formatMarkdownLink(name, url));
+}
+
+async function copyShareRecordMarkdown(id) {
+  const share = (shareRecordsCache || []).find(s => s.id === id);
+  if (!share) return;
+  const name = (share.path || '').split('/').pop() || share.id;
+  await copyDownloadLink(formatMarkdownLink(name, shareAbsoluteUrl(share)));
+}
+
+function openShareRecordQr(id) {
+  const share = (shareRecordsCache || []).find(s => s.id === id);
+  if (!share) return;
+  const name = (share.path || '').split('/').pop() || share.id;
+  openQrModal(shareAbsoluteUrl(share), '分享二维码 · ' + name);
+}
+
+// Minimal self-contained QR Code SVG renderer (Version 1-10, Byte mode, ECC L)
+const MiniQR = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rsGen(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { next[j] ^= p[j]; next[j + 1] ^= mul(p[j], EXP[i]); }
+      p = next;
+    }
+    return p;
+  }
+  function rsRem(data, deg) {
+    const g = rsGen(deg), r = new Uint8Array(deg);
+    for (const b of data) {
+      const f = b ^ r[0];
+      r.copyWithin(0, 1); r[deg - 1] = 0;
+      if (f) for (let j = 0; j < deg; j++) r[j] ^= mul(g[j + 1], f);
+    }
+    return r;
+  }
+  // [version, dataCodewords, ecPerBlock, blocks, alignPositions]
+  const SPECS = [
+    [1, 19, 7, 1, []], [2, 34, 10, 1, [6, 18]], [3, 55, 15, 1, [6, 22]],
+    [4, 80, 20, 1, [6, 26]], [5, 108, 26, 1, [6, 30]], [6, 136, 18, 2, [6, 34]],
+    [7, 156, 20, 2, [6, 22, 38]], [8, 194, 24, 2, [6, 24, 42]],
+    [9, 232, 30, 2, [6, 26, 46]], [10, 274, 18, 4, [6, 28, 50]]
+  ];
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let spec = SPECS.find(s => bytes.length + 3 <= s[1]);
+    if (!spec) spec = SPECS[SPECS.length - 1];
+    const [ver, totalData, ecPer, blocks, aligns] = spec;
+    const size = ver * 4 + 17;
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, ver >= 10 ? 16 : 8);
+    for (const b of bytes) pushBits(b, 8);
+    const capBits = totalData * 8;
+    pushBits(0, Math.min(4, Math.max(0, capBits - bits.length)));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      data.push(b);
+    }
+    const pads = [0xEC, 0x11]; let pi = 0;
+    while (data.length < totalData) data.push(pads[pi++ & 1]);
+
+    const baseLen = Math.floor(totalData / blocks), extra = totalData % blocks;
+    const dBlocks = [], eBlocks = [];
+    let pos = 0;
+    for (let b = 0; b < blocks; b++) {
+      const len = baseLen + (b >= blocks - extra ? 1 : 0);
+      const blk = data.slice(pos, pos + len); pos += len;
+      dBlocks.push(blk); eBlocks.push(rsRem(blk, ecPer));
+    }
+    const codewords = [];
+    for (let i = 0; i < baseLen + 1; i++) for (const blk of dBlocks) if (i < blk.length) codewords.push(blk[i]);
+    for (let i = 0; i < ecPer; i++) for (const blk of eBlocks) codewords.push(blk[i]);
+
+    const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+    const set = (r, c, v, fn = 1) => { if (r >= 0 && c >= 0 && r < size && c < size) { m[r][c] = v ? 1 : 0; if (fn) isFunc[r][c] = 1; } };
+    const finder = (r, c) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        const dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        set(r + dr, c + dc, dark, 1);
+      }
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0, 1); set(i, 6, i % 2 === 0, 1); }
+    for (const r of aligns) for (const c of aligns) {
+      if (isFunc[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, 1);
+      }
+    }
+    set(size - 8, 8, 1, 1);
+    for (let i = 0; i < 9; i++) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { isFunc[8][size - 1 - i] = 1; isFunc[size - 1 - i][8] = 1; }
+    if (ver >= 7) {
+      let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const vb = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >>> i) & 1;
+        set(Math.floor(i / 3), size - 11 + (i % 3), bit, 1);
+        set(size - 11 + (i % 3), Math.floor(i / 3), bit, 1);
+      }
+    }
+
+    let bitIdx = 0;
+    const totalBits = codewords.length * 8;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      const up = ((size - 1 - col) >> 1) % 2 === 0;
+      for (let step = 0; step < size; step++) {
+        const row = up ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (isFunc[row][c]) continue;
+          const bit = bitIdx < totalBits ? ((codewords[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1) : 0;
+          bitIdx++;
+          m[row][c] = bit ^ (((row + c) % 2 === 0) ? 1 : 0); // Mask 0
+        }
+      }
+    }
+    // Format bits for ECC L (01) + Mask 0 (000) -> 01000 -> 0x77C4
+    const fmt = 0x77C4;
+    for (let i = 0; i <= 5; i++) set(8, i, (fmt >>> (14 - i)) & 1, 1);
+    set(8, 7, (fmt >>> 8) & 1, 1); set(8, 8, (fmt >>> 7) & 1, 1); set(7, 8, (fmt >>> 6) & 1, 1);
+    for (let i = 9; i < 15; i++) set(14 - i, 8, (fmt >>> (14 - i)) & 1, 1);
+    for (let i = 0; i < 8; i++) set(8, size - 1 - i, (fmt >>> i) & 1, 1);
+    for (let i = 0; i < 7; i++) set(size - 1 - i, 8, (fmt >>> (14 - i)) & 1, 1);
+    return m;
+  }
+  function toSvg(text, px = 216) {
+    const m = encode(text);
+    const n = m.length, q = 2, total = n + q * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c] === 1) d += 'M' + (c + q) + ',' + (r + q) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 ' + total + ' ' + total + '"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#0B0D12"/></svg>';
+  }
+  return { toSvg };
+})();
+
+let __currentQrUrl = '';
+function openQrModal(url, title) {
+  if (!url) return;
+  __currentQrUrl = url;
+  const wrap = document.getElementById('qrCanvasWrap');
+  const txt = document.getElementById('qrUrlText');
+  const ttl = document.getElementById('qrModalTitle');
+  if (ttl) ttl.textContent = title || '分享二维码';
+  if (txt) txt.textContent = url;
+  if (wrap) wrap.innerHTML = MiniQR.toSvg(url, 216);
+  document.getElementById('qrModal')?.classList.add('open');
+}
+function closeQrModal() { document.getElementById('qrModal')?.classList.remove('open'); }
+function copyQrUrl() { if (__currentQrUrl) copyDownloadLink(__currentQrUrl); }
+
+// ── SPA-Style Folder Navigation (No Full Page Reload) ──
+function handleSpaLink(event, targetPath) {
+  if (event && (event.ctrlKey || event.metaKey || event.shiftKey)) return true;
+  if (location.pathname !== '/' && location.pathname !== '') return true;
+  if (event) event.preventDefault();
+  navigateToPath(targetPath || '', true);
+  return false;
+}
+
+function initSpaPopstate() {
+  if (location.pathname !== '/' && location.pathname !== '') return;
+  window.addEventListener('popstate', () => {
+    const p = decodeURIComponent(new URLSearchParams(location.search).get('path') || '');
+    navigateToPath(p, false);
+  });
+}
+
+function clientFileIcon(filename) {
+  const ext = (String(filename || '').split('.').pop() || '').toLowerCase();
+  if (['jpg','jpeg','png','gif','webp','svg','bmp','ico'].includes(ext)) return { icon: 'image', color: 'var(--accent-mono)', bg: 'var(--accent-mono-soft)', isImg: true };
+  if (['mp4','webm','ogg','avi','mov','mkv'].includes(ext)) return { icon: 'movie', color: 'var(--accent-mono)', bg: 'var(--accent-mono-soft)' };
+  if (['mp3','wav','flac','aac','m4a','opus'].includes(ext)) return { icon: 'audio_file', color: 'var(--accent-mono)', bg: 'var(--accent-mono-soft)' };
+  if (['pdf','doc','docx'].includes(ext)) return { icon: 'description', color: 'var(--text-primary)', bg: 'var(--surface-subtle)' };
+  if (['xls','xlsx','csv'].includes(ext)) return { icon: 'table_chart', color: 'var(--text-primary)', bg: 'var(--surface-subtle)' };
+  if (['ppt','pptx'].includes(ext)) return { icon: 'slideshow', color: 'var(--text-primary)', bg: 'var(--surface-subtle)' };
+  if (['js','ts','py','java','c','cpp','go','rs','rb','php','html','css','json','xml','yaml','yml'].includes(ext)) return { icon: 'code', color: 'var(--accent-mono)', bg: 'var(--accent-mono-soft)' };
+  if (['zip','tar','gz','rar','7z'].includes(ext)) return { icon: 'folder_zip', color: 'var(--text-secondary)', bg: 'var(--surface-subtle)' };
+  if (['txt','md','log'].includes(ext)) return { icon: 'article', color: 'var(--text-secondary)', bg: 'var(--surface-subtle)' };
+  return { icon: 'insert_drive_file', color: 'var(--text-secondary)', bg: 'var(--surface-subtle)' };
+}
+
+function renderBreadcrumbDom(path) {
+  const nav = document.querySelector('.breadcrumb');
+  if (!nav) return;
+  const parts = path ? path.split('/').filter(Boolean) : [];
+  let html = '<div class="breadcrumb-item"><a class="breadcrumb-link" href="/" onclick="return handleSpaLink(event, \\'\\')"><span class="material-icons-round" style="font-size:18px;vertical-align:middle">cloud</span> 我的云盘</a></div>';
+  parts.forEach((part, i) => {
+    const sub = parts.slice(0, i + 1).join('/');
+    const isLast = i === parts.length - 1;
+    html += '<div class="breadcrumb-item"><span class="material-icons-round breadcrumb-sep">chevron_right</span>' +
+      (isLast
+        ? '<span class="breadcrumb-current">' + escapeHtml(part) + '</span>'
+        : '<a class="breadcrumb-link" href="/?path=' + encodeURIComponent(sub) + '" onclick="return handleSpaLink(event, ' + JSON.stringify(sub) + ')">' + escapeHtml(part) + '</a>') +
+      '</div>';
+  });
+  nav.innerHTML = html;
+  hydrateClientIcons(nav);
+}
+
+function renderDirectoryView(folders, files, targetPath, isSearch) {
+  const main = document.querySelector('main.main');
+  if (!main) return;
+  const isEmpty = folders.length === 0 && files.length === 0;
+  let emptyEl = main.querySelector('.empty-state');
+  let gridEl = document.getElementById('fileGrid');
+  let listWrap = document.getElementById('fileList');
+
+  if (isEmpty) {
+    if (gridEl) gridEl.remove();
+    if (listWrap) listWrap.remove();
+    if (!emptyEl) {
+      emptyEl = document.createElement('div');
+      emptyEl.className = 'empty-state';
+      main.appendChild(emptyEl);
+    }
+    emptyEl.innerHTML = '<span class="material-icons-round">' + (isSearch ? 'search' : 'cloud_upload') + '</span>' +
+      '<h3>' + (isSearch ? '未找到匹配文件' : '此文件夹为空') + '</h3>' +
+      '<p>' + (isSearch ? '请尝试其他关键词或清除筛选条件' : '点击"上传"按钮开始上传文件，或直接将文件拖放到此处') + '</p>' +
+      (isSearch ? '<button class="btn-outlined" onclick="clearDriveSearch()">返回当前目录</button>' : '<button class="fab" onclick="openUpload()" style="margin-top:8px"><span class="material-icons-round">upload</span> 立即上传</button>');
+    hydrateClientIcons(emptyEl);
+    return;
+  }
+
+  if (emptyEl) emptyEl.remove();
+  if (!gridEl) {
+    gridEl = document.createElement('div');
+    gridEl.id = 'fileGrid';
+    gridEl.className = 'file-grid';
+    main.appendChild(gridEl);
+  }
+  if (!listWrap) {
+    listWrap = document.createElement('div');
+    listWrap.id = 'fileList';
+    listWrap.innerHTML = '<table class="file-list"><thead><tr>' +
+      '<th class="file-row-checkcell"><button class="row-check all" type="button" title="全选" onclick="event.stopPropagation();toggleSelectAll()"><span class="material-icons-round">check</span></button></th>' +
+      '<th onclick="sortTable(\\'name\\')"><div class="th-inner">名称 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>' +
+      '<th onclick="sortTable(\\'size\\')"><div class="th-inner">大小 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>' +
+      '<th onclick="sortTable(\\'date\\')"><div class="th-inner">修改时间 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>' +
+      '<th style="width:80px"></th></tr></thead><tbody></tbody></table>';
+    main.appendChild(listWrap);
+  }
+
+  const fmtDate = d => d ? new Date(d).toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
+
+  gridEl.innerHTML =
+    folders.map(name => {
+      const next = targetPath ? targetPath + '/' + name : name;
+      return '<div class="file-card" data-folder="1" data-name="' + escapeAttr(name) + '" data-size="0" data-date="" onclick="handleFolderClick(event,' + escapeAttr(JSON.stringify(name)) + ',' + escapeAttr(JSON.stringify('/?path=' + encodeURIComponent(next))) + ')" oncontextmenu="showCtxMenu(event,' + escapeAttr(JSON.stringify(name)) + ')">' +
+        '<div class="file-card-top"><button class="row-check" type="button" title="选择" onclick="event.stopPropagation();toggleSelect(' + escapeAttr(JSON.stringify(name)) + ')"><span class="material-icons-round">check</span></button></div>' +
+        '<div class="file-card-icon is-folder"><span class="material-icons-round" style="font-size:28px">folder</span></div>' +
+        '<div class="file-card-name">' + escapeHtml(name) + '</div>' +
+        '<div class="file-card-meta"><span>文件夹</span></div>' +
+        '<div class="file-card-actions"><button class="icon-btn" title="更多" onclick="event.stopPropagation();showCtxMenu(event,' + escapeAttr(JSON.stringify(name)) + ')"><span class="material-icons-round">more_vert</span></button></div>' +
+      '</div>';
+    }).join('') +
+    files.map(f => {
+      const disp = f.displayName || f.name;
+      const fullPath = f.isSearchResult ? f.name : (targetPath ? targetPath + '/' + f.name : f.name);
+      const sz = Number(f.size) || 0;
+      const info = clientFileIcon(disp);
+      const clickHandler = f.isSearchResult
+        ? 'openPreview(' + escapeAttr(JSON.stringify(fullPath)) + ',' + escapeAttr(JSON.stringify(disp)) + ')'
+        : 'handleFileClick(event,' + escapeAttr(JSON.stringify(f.name)) + ')';
+      return '<div class="file-card" data-name="' + escapeAttr(f.name) + '" data-fullpath="' + escapeAttr(fullPath) + '" data-size="' + sz + '" data-date="' + escapeAttr(f.uploaded || '') + '" onclick="' + clickHandler + '" oncontextmenu="showCtxMenu(event,' + escapeAttr(JSON.stringify(f.name)) + ')">' +
+        '<div class="file-card-top"><button class="row-check" type="button" title="选择" onclick="event.stopPropagation();toggleSelect(' + escapeAttr(JSON.stringify(f.name)) + ')"><span class="material-icons-round">check</span></button></div>' +
+        (info.isImg
+          ? '<div class="file-card-thumb"><img loading="lazy" decoding="async" src="/api/download?path=' + encodeURIComponent(fullPath) + '" alt="' + escapeAttr(disp) + '" onerror="this.parentElement.style.display=\\'none\\'"></div>'
+          : '<div class="file-card-icon" style="background:' + info.bg + ';color:' + info.color + '"><span class="material-icons-round" style="font-size:28px">' + info.icon + '</span></div>') +
+        '<div class="file-card-name" title="' + escapeAttr(fullPath) + '">' + escapeHtml(disp) + '</div>' +
+        '<div class="file-card-meta"><span>' + formatSize(sz) + (f.isSearchResult ? ' · ' + escapeHtml(fullPath) : '') + '</span><span>' + fmtDate(f.uploaded) + '</span></div>' +
+        '<div class="file-card-actions">' +
+          '<button class="icon-btn" title="下载" onclick="event.stopPropagation();startDownload(' + escapeAttr(JSON.stringify(fullPath)) + ',' + sz + ')"><span class="material-icons-round">download</span></button>' +
+          '<button class="icon-btn" title="更多" onclick="event.stopPropagation();showCtxMenu(event,' + escapeAttr(JSON.stringify(f.name)) + ')"><span class="material-icons-round">more_vert</span></button>' +
+        '</div></div>';
+    }).join('');
+
+  const tbody = listWrap.querySelector('tbody');
+  if (tbody) {
+    tbody.innerHTML =
+      folders.map(name => {
+        const next = targetPath ? targetPath + '/' + name : name;
+        return '<tr data-folder="1" data-name="' + escapeAttr(name) + '" data-size="0" data-date="" onclick="handleFolderClick(event,' + escapeAttr(JSON.stringify(name)) + ',' + escapeAttr(JSON.stringify('/?path=' + encodeURIComponent(next))) + ')">' +
+          '<td class="file-row-checkcell"><button class="row-check" type="button" title="选择" onclick="event.stopPropagation();toggleSelect(' + escapeAttr(JSON.stringify(name)) + ')"><span class="material-icons-round">check</span></button></td>' +
+          '<td><div class="file-row-icon"><span class="material-icons-round folder-icon">folder</span><span class="file-row-name">' + escapeHtml(name) + '</span></div></td>' +
+          '<td class="file-row-meta">—</td><td class="file-row-meta">—</td>' +
+          '<td><div class="file-row-actions"><button class="icon-btn" title="更多" onclick="event.stopPropagation();showCtxMenu(event,' + escapeAttr(JSON.stringify(name)) + ')"><span class="material-icons-round">more_vert</span></button></div></td></tr>';
+      }).join('') +
+      files.map(f => {
+        const disp = f.displayName || f.name;
+        const fullPath = f.isSearchResult ? f.name : (targetPath ? targetPath + '/' + f.name : f.name);
+        const sz = Number(f.size) || 0;
+        const info = clientFileIcon(disp);
+        const clickHandler = f.isSearchResult
+          ? 'openPreview(' + escapeAttr(JSON.stringify(fullPath)) + ',' + escapeAttr(JSON.stringify(disp)) + ')'
+          : 'handleFileClick(event,' + escapeAttr(JSON.stringify(f.name)) + ')';
+        return '<tr data-name="' + escapeAttr(f.name) + '" data-fullpath="' + escapeAttr(fullPath) + '" data-size="' + sz + '" data-date="' + escapeAttr(f.uploaded || '') + '" onclick="' + clickHandler + '">' +
+          '<td class="file-row-checkcell"><button class="row-check" type="button" title="选择" onclick="event.stopPropagation();toggleSelect(' + escapeAttr(JSON.stringify(f.name)) + ')"><span class="material-icons-round">check</span></button></td>' +
+          '<td><div class="file-row-icon"><span class="material-icons-round" style="color:' + info.color + ';font-size:22px">' + info.icon + '</span><span class="file-row-name">' + escapeHtml(f.isSearchResult ? fullPath : disp) + '</span></div></td>' +
+          '<td class="file-row-meta">' + formatSize(sz) + '</td><td class="file-row-meta">' + fmtDate(f.uploaded) + '</td>' +
+          '<td><div class="file-row-actions"><button class="icon-btn" title="下载" onclick="event.stopPropagation();startDownload(' + escapeAttr(JSON.stringify(fullPath)) + ',' + sz + ')"><span class="material-icons-round">download</span></button>' +
+          '<button class="icon-btn" title="更多" onclick="event.stopPropagation();showCtxMenu(event,' + escapeAttr(JSON.stringify(f.name)) + ')"><span class="material-icons-round">more_vert</span></button></div></td></tr>';
+      }).join('');
+  }
+
+  setView(viewMode);
+  applySort(sortBy, sortDir);
+  applyClientFilter();
+  hydrateClientIcons(main);
+}
+
+async function navigateToPath(targetPath, pushState = true) {
+  try {
+    const res = await fetch('/api/list?path=' + encodeURIComponent(targetPath || ''));
+    if (!res.ok) { location.href = '/?path=' + encodeURIComponent(targetPath || ''); return; }
+    const data = await res.json();
+    currentPath = targetPath || '';
+    isGlobalSearchMode = false;
+    clearSelection();
+    renderBreadcrumbDom(currentPath);
+    renderDirectoryView(data.folders || [], data.files || [], currentPath, false);
+    if (pushState) {
+      const nextUrl = currentPath ? '/?path=' + encodeURIComponent(currentPath) : '/';
+      history.pushState({ path: currentPath }, '', nextUrl);
+    }
+  } catch (_) {
+    location.href = '/?path=' + encodeURIComponent(targetPath || '');
+  }
+}
+`;
+
+function renderHTML(content, title = 'R2 云盘') {
+  return hydrateMaterialIcons(`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('monoTheme');
+    if (!saved) {
+      var legacy = localStorage.getItem('theme');
+      if (legacy === 'dark') saved = 'midnight';
+    }
+    var m = document.querySelector('meta[name="color-scheme"]');
+    var h = document.documentElement;
+    if (saved === 'midnight') {
+      h.setAttribute('data-theme', 'dark');
+      h.removeAttribute('data-sky');
+      if (m) m.content = 'dark';
+    } else if (saved === 'twilight') {
+      h.removeAttribute('data-theme');
+      h.setAttribute('data-sky', 'twilight');
+      if (m) m.content = 'light';
+    } else if (saved === 'mist') {
+      h.removeAttribute('data-theme');
+      h.removeAttribute('data-sky');
+      if (m) m.content = 'light';
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      h.setAttribute('data-theme', 'dark');
+      if (m) m.content = 'light dark';
+    }
+    var co = parseInt(localStorage.getItem('uiCardOpacity'), 10);
+    if (!isNaN(co) && co >= 20 && co <= 100) {
+      h.style.setProperty('--ui-card-alpha', (co / 100).toFixed(2));
+      h.style.setProperty('--ui-card-blur', co < 96 ? '12px' : '0px');
+    }
+    var bv = parseInt(localStorage.getItem('uiBgVeil'), 10);
+    if (!isNaN(bv) && bv >= 0 && bv <= 85) {
+      h.style.setProperty('--bg-veil-alpha', (bv / 100).toFixed(2));
+    }
+  } catch (e) {}
+})();
 </script>
+<title>${title}</title>
+<link rel="stylesheet" href="/assets/app.css?v=1.4.0">
+</head>
+<body>
+${content}
+
+<footer class="foot-bar">
+  <span class="version-info" id="versionInfo" title="检查更新">
+    <span>v1.4.0</span>
+    <span class="version-badge" id="versionBadge">有新版本</span>
+    <span class="version-tooltip" id="versionTooltip">
+      <div class="version-tooltip-title">版本更新检查</div>
+      <div class="version-tooltip-body" id="versionTooltipBody">正在检查...</div>
+      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/jolin1314joker/R2-Cloud-Drive-Mono" target="_blank" rel="noopener noreferrer">前往 GitHub 查看 →</a>
+    </span>
+  </span>
+  <span class="foot-bar-sep">|</span>
+  <a href="https://github.com/jolin1314joker/R2-Cloud-Drive-Mono" target="_blank" rel="noopener noreferrer">R2 Cloud Drive</a>
+  <span class="foot-bar-sep">|</span>
+  <span>用户存储之内容需符合当地法律法规，本程序不承担法律责任。</span>
+</footer>
+
+<div class="snackbar" id="snackbar">
+  <span id="snackbar-msg"></span>
+  <button class="snackbar-action" onclick="hideSnackbar()" style="display:none" id="snackbar-action-btn"></button>
+</div>
+
+<div class="preview-overlay" id="previewOverlay" onclick="if(event.target===this)closePreview()">
+  <div class="preview-modal">
+    <div class="preview-header">
+      <span class="material-icons-round" style="color:var(--primary)">visibility</span>
+      <span class="preview-title" id="previewTitle">预览</span>
+      <div class="preview-header-actions">
+        <button class="icon-btn" id="previewDlBtn" title="下载" onclick="doPreviewDownload()">
+          <span class="material-icons-round">download</span>
+        </button>
+        <button class="icon-btn" onclick="closePreview()" title="关闭">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+    </div>
+    <button class="preview-nav-btn prev" id="previewPrevBtn" title="上一个" onclick="event.stopPropagation();stepPreview(-1)"><span class="material-icons-round">chevron_left</span></button>
+    <button class="preview-nav-btn next" id="previewNextBtn" title="下一个" onclick="event.stopPropagation();stepPreview(1)"><span class="material-icons-round">chevron_right</span></button>
+    <div class="preview-body" id="previewBody">
+      <div class="preview-loading">
+        <span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span>
+        <p>加载中...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" onclick="ctxCopy()">
+    <span class="material-icons-round">content_copy</span><span>复制</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxCut()">
+    <span class="material-icons-round">content_cut</span><span>剪切</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxPaste()">
+    <span class="material-icons-round">content_paste</span><span>粘贴</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxShare()">
+    <span class="material-icons-round">ios_share</span><span>分享设置</span>
+  </div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" onclick="ctxPreview()">
+    <span class="material-icons-round">visibility</span><span>预览</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxDownload()">
+    <span class="material-icons-round">download</span><span>下载</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxRename()">
+    <span class="material-icons-round">drive_file_rename_outline</span><span>重命名</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxCopyLink()">
+    <span class="material-icons-round">link</span><span>复制链接</span>
+  </div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item danger" onclick="ctxDelete()">
+    <span class="material-icons-round">delete_outline</span><span>删除</span>
+  </div>
+</div>
+
+
+<!-- Custom Monochrome Confirm / Prompt Modal -->
+<div class="modal-overlay" id="monoDialogModal" onclick="if(event.target===this)resolveMonoDialog(null)">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <span class="material-icons-round" id="monoDialogIcon">visibility</span>
+      <span class="modal-title" id="monoDialogTitle">确认</span>
+    </div>
+    <div class="modal-body">
+      <p id="monoDialogMsg" style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px"></p>
+      <input class="text-field" id="monoDialogInput" type="text" style="display:none" onkeydown="if(event.key==='Enter')confirmMonoDialog()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" id="monoDialogCancelBtn" onclick="resolveMonoDialog(null)">取消</button>
+      <button class="fab" id="monoDialogOkBtn" onclick="confirmMonoDialog()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal-overlay" id="qrModal" onclick="if(event.target===this)closeQrModal()">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header">
+      <span class="material-icons-round">qr_code</span>
+      <span class="modal-title" id="qrModalTitle">分享二维码</span>
+    </div>
+    <div class="modal-body">
+      <div class="qr-box">
+        <div class="qr-canvas-wrap" id="qrCanvasWrap"></div>
+        <div class="qr-url-text" id="qrUrlText"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="copyQrUrl()"><span class="material-icons-round">content_copy</span> 复制链接</button>
+      <button class="fab" onclick="closeQrModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Global Drag & Drop Overlay -->
+<div class="global-drop-overlay" id="globalDropOverlay">
+  <span class="material-icons-round">cloud_upload</span>
+  <h3 style="font-size:20px;font-weight:600;letter-spacing:-0.02em">松开鼠标即可上传到当前目录</h3>
+  <p style="font-size:14px;color:var(--text-secondary)">支持多文件同时拖放上传</p>
+</div>
+<script src="/assets/app.js?v=1.4.0"></script>
 </body>
-</html>`;
+</html>`);
 }
 
 function renderLoginPage(error = '', siteTitle = 'R2 云盘', cloudIconUrl = '', loginBackgroundUrl = '') {
@@ -4689,7 +4029,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
 
     const renderFolderCard = (name) => {
     const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<div class="file-card" data-name="${escapeAttr(name)}" data-size="0" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
+    return `<div class="file-card" data-folder="1" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button>
@@ -4711,14 +4051,17 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     const { icon, color, bg } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
-    return `<div class="file-card" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico', 'svg'].includes(ext);
+    const thumbUrl = '/api/download?path=' + encodeURIComponent(path);
+    return `<div class="file-card" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" data-ext="${escapeAttr(ext)}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
       </div>
-      <div class="file-card-icon" style="background:${bg};color:${color}">
+      ${isImg ? `<div class="file-card-thumb"><img loading="lazy" decoding="async" src="${escapeAttr(thumbUrl)}" alt="${escapeAttr(file.name)}" onerror="this.parentElement.style.display='none'"></div>` : `<div class="file-card-icon" style="background:${bg};color:${color}">
         <span class="material-icons-round" style="font-size:28px">${icon}</span>
-      </div>
+      </div>`}
       <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
       <div class="file-card-meta">
         <span>${formatSize(size)}</span>
@@ -4737,7 +4080,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
 
     const renderFolderRow = (name) => {
     const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<tr data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
+    return `<tr data-folder="1" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round folder-icon">folder</span>
@@ -4862,6 +4205,16 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
         <span class="material-icons-round">create_new_folder</span> 新建文件夹
       </button>
       <div class="toolbar-right">
+        <div class="sort-control" title="排序方式">
+          <select class="sort-select" id="sortSelect" onchange="applySort(this.value, sortDir)">
+            <option value="name">按名称</option>
+            <option value="size">按大小</option>
+            <option value="date">按时间</option>
+          </select>
+          <button class="icon-btn sort-dir-btn" id="sortDirBtn" title="切换升序/降序" onclick="toggleSortDir()">
+            <span class="material-icons-round">unfold_more</span>
+          </button>
+        </div>
         <div class="view-toggle">
           <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="网格视图">
             <span class="material-icons-round">grid_view</span>
@@ -4872,6 +4225,26 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
         </div>
       </div>
         </div>
+
+    <!-- ── Search & Type Filter Bar ── -->
+    <div class="search-filter-bar" id="searchFilterBar">
+      <div class="search-input-wrap">
+        <span class="material-icons-round search-icon">search</span>
+        <input class="text-field" id="driveSearchInput" type="search" placeholder="筛选当前目录，按 Enter 全盘搜索..."
+          oninput="applyClientFilter()" onkeydown="if(event.key==='Enter'){event.preventDefault();runGlobalSearch();}">
+        <button class="icon-btn search-clear-btn" id="searchClearBtn" title="清除搜索" onclick="clearDriveSearch()">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="filter-pills" id="typeFilterPills">
+        <button class="filter-pill active" data-type="all" onclick="setTypeFilter('all')">全部</button>
+        <button class="filter-pill" data-type="image" onclick="setTypeFilter('image')">图片</button>
+        <button class="filter-pill" data-type="video" onclick="setTypeFilter('video')">视频</button>
+        <button class="filter-pill" data-type="audio" onclick="setTypeFilter('audio')">音频</button>
+        <button class="filter-pill" data-type="doc" onclick="setTypeFilter('doc')">文档</button>
+        <button class="filter-pill" data-type="archive" onclick="setTypeFilter('archive')">压缩包</button>
+      </div>
+    </div>
 
     <!-- ── Horizontal Action Bar ── -->
     <div class="action-bar" id="actionBar">
@@ -4899,6 +4272,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
       </button>
       <button class="action-btn" onclick="downloadSelected()" title="下载">
         <span class="material-icons-round">download</span><span>下载</span>
+      </button>
+      <button class="action-btn" onclick="downloadSelectedAsZip()" title="多选打包下载 (ZIP)">
+        <span class="material-icons-round">folder_zip</span><span>打包ZIP</span>
       </button>
       <button class="action-btn danger" onclick="deleteSelected()" title="删除">
         <span class="material-icons-round">delete_outline</span><span>删除</span>
@@ -4976,10 +4352,32 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <button class="icon-btn" onclick="downloadSelected()" title="下载">
     <span class="material-icons-round">download</span>
   </button>
+  <button class="icon-btn" onclick="downloadSelectedAsZip()" title="多选打包下载 (ZIP)">
+    <span class="material-icons-round">folder_zip</span>
+  </button>
   <button class="icon-btn" onclick="deleteSelected()" title="删除">
     <span class="material-icons-round">delete_outline</span>
   </button>
 </div>
+
+<!-- Mobile Bottom Pill Dock -->
+<nav class="mobile-dock" aria-label="快捷导航">
+  <a class="mobile-dock-btn" href="/?path=" onclick="return handleSpaLink(event, '')">
+    <span class="material-icons-round">home</span><span>首页</span>
+  </a>
+  <a class="mobile-dock-btn" href="/?path=shared" onclick="return handleSpaLink(event, 'shared')">
+    <span class="material-icons-round">folder_shared</span><span>共享</span>
+  </a>
+  <button class="mobile-dock-btn active" onclick="openUpload()">
+    <span class="material-icons-round">upload</span><span>上传</span>
+  </button>
+  <button class="mobile-dock-btn" onclick="openOrphanCleanup()">
+    <span class="material-icons-round">cleaning_services</span><span>清理</span>
+  </button>
+  <button class="mobile-dock-btn" onclick="openStorageNodes()">
+    <span class="material-icons-round">storage</span><span>容量</span>
+  </button>
+</nav>
 
 <!-- Upload Modal -->
 <div class="modal-overlay" id="uploadModal" onclick="if(event.target===this)closeUpload()">
@@ -4996,10 +4394,14 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
         <p>或点击选择文件，支持多文件同时上传</p>
       </div>
       <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileInput(event)">
+      <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none" onchange="handleFolderInput(event)">
       <div class="progress-list" id="progressList"></div>
     </div>
     <div class="modal-footer">
       <button class="btn-outlined" onclick="closeUpload()">关闭</button>
+      <button class="btn-outlined" onclick="document.getElementById('folderInput').click()">
+        <span class="material-icons-round">create_new_folder</span> 上传文件夹
+      </button>
       <button class="fab" style="box-shadow:none" onclick="document.getElementById('fileInput').click()">
         <span class="material-icons-round">folder_open</span> 选择文件
       </button>
@@ -5075,6 +4477,12 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
           <input class="text-field" id="shareLinkInput" type="text" readonly>
           <button class="btn-outlined" onclick="copyCreatedShareLink()">
             <span class="material-icons-round">content_copy</span> 复制
+          </button>
+          <button class="btn-outlined" onclick="copyCreatedShareMarkdown()">
+            <span class="material-icons-round">code</span> Markdown
+          </button>
+          <button class="btn-outlined" onclick="openQrModal(document.getElementById('shareLinkInput').value, '分享二维码')">
+            <span class="material-icons-round">qr_code</span> 二维码
           </button>
         </div>
       </div>
@@ -7677,11 +7085,94 @@ function workerErrorResponse(request, err) {
 }
 
 // ── Main Handler ──
+function withSecurityHeaders(response) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  if (!headers.has('X-Content-Type-Options')) headers.set('X-Content-Type-Options', 'nosniff');
+  if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
+  if (!headers.has('Referrer-Policy')) headers.set('Referrer-Policy', 'no-referrer');
+  if (!headers.has('Permissions-Policy')) headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+async function constantTimePasswordEqual(input, expected) {
+  if (typeof input !== 'string' || typeof expected !== 'string') return false;
+  const [a, b] = await Promise.all([sha256Hex('pwd:' + input), sha256Hex('pwd:' + expected)]);
+  return timingSafeEqual(a, b);
+}
+
+function getClientIp(request) {
+  const cfIp = request.headers.get('CF-Connecting-IP');
+  if (cfIp) return cfIp.trim();
+  const xff = request.headers.get('X-Forwarded-For') || '';
+  return xff.split(',')[0].trim() || 'unknown';
+}
+
+async function checkAuthRateLimit(env, scope, ip, maxAttempts = 10, windowSec = 900) {
+  try {
+    const key = 'r2drive:ratelimit:' + scope + ':' + await sha256Hex(ip);
+    const data = await kvGetJson(env, key);
+    if (!data || !data.count) return { limited: false, key, count: 0, retryAfter: 0 };
+    const now = Date.now();
+    if (data.resetAt && now >= data.resetAt) return { limited: false, key, count: 0, retryAfter: 0 };
+    if (data.count >= maxAttempts) {
+      const retryAfter = Math.max(1, Math.ceil(((data.resetAt || (now + windowSec * 1000)) - now) / 1000));
+      return { limited: true, key, count: data.count, retryAfter };
+    }
+    return { limited: false, key, count: data.count, resetAt: data.resetAt || (now + windowSec * 1000) };
+  } catch (_) {
+    return { limited: false, key: '', count: 0, retryAfter: 0 };
+  }
+}
+
+async function recordAuthFailure(env, rl, windowSec = 900) {
+  if (!rl || !rl.key) return;
+  try {
+    const resetAt = rl.resetAt || (Date.now() + windowSec * 1000);
+    await kvPutJson(env, rl.key, { count: (rl.count || 0) + 1, resetAt }, { expirationTtl: windowSec });
+  } catch (_) {}
+}
+
+async function clearAuthRateLimit(env, rl) {
+  if (!rl || !rl.key) return;
+  try { await kvDelete(env, rl.key); } catch (_) {}
+}
+
 export default {
   async fetch(request, env, ctx) {
     try {
+      const response = await handleWorkerFetch(request, env, ctx);
+      return withSecurityHeaders(response);
+    } catch (err) {
+      return withSecurityHeaders(workerErrorResponse(request, err));
+    }
+  }
+};
+
+async function handleWorkerFetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === '/assets/app.css' && request.method === 'GET') {
+      return new Response(APP_CSS, {
+        headers: {
+          'Content-Type': 'text/css;charset=UTF-8',
+          'Cache-Control': 'public, max-age=31536000, immutable'
+        }
+      });
+    }
+    if (path === '/assets/app.js' && request.method === 'GET') {
+      return new Response(APP_JS, {
+        headers: {
+          'Content-Type': 'application/javascript;charset=UTF-8',
+          'Cache-Control': 'public, max-age=31536000, immutable'
+        }
+      });
+    }
+
     const R2 = env.R2_BUCKET;
     const siteTitle = env.SITE_TITLE || 'R2 云盘';
     const cloudIconUrl = env.CLOUD_ICON_URL || '';
@@ -7706,8 +7197,19 @@ export default {
 
     if (path === '/api/login' && request.method === 'POST') {
       if (!env.ACCESS_PASSWORD) return Response.json({ ok: true });
+      const rl = await checkAuthRateLimit(env, 'login', getClientIp(request), 10, 900);
+      if (rl.limited) {
+        return new Response(JSON.stringify({ ok: false, error: '尝试次数过多，请 ' + Math.ceil(rl.retryAfter / 60) + ' 分钟后再试' }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Retry-After': String(rl.retryAfter) }
+        });
+      }
       const { password } = await request.json().catch(() => ({}));
-      if (password !== env.ACCESS_PASSWORD) return Response.json({ ok: false });
+      if (!await constantTimePasswordEqual(String(password ?? ''), env.ACCESS_PASSWORD)) {
+        await recordAuthFailure(env, rl, 900);
+        return Response.json({ ok: false }, { status: 401 });
+      }
+      await clearAuthRateLimit(env, rl);
       const token = await generateToken(password, env.ACCESS_PASSWORD);
       return new Response(JSON.stringify({ ok: true }), {
         headers: {
@@ -7794,14 +7296,23 @@ export default {
     if (path === '/api/share-access' && request.method === 'POST') {
       if (!isSameOriginRequest(request)) return csrfErrorResponse();
       const body = await request.json().catch(() => ({}));
+      const rl = await checkAuthRateLimit(env, 'share:' + normalizeShareId(body.id || ''), getClientIp(request), 15, 900);
+      if (rl.limited) {
+        return new Response(JSON.stringify({ ok: false, error: '密码尝试次数过多，请稍后再试' }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Retry-After': String(rl.retryAfter) }
+        });
+      }
       const share = await getShare(env, body.id);
       if (!share) return jsonResponse({ ok: false, error: 'share not found' }, 404);
       const reason = shareInactiveReason(share);
       if (reason) return jsonResponse({ ok: false, error: reason === 'access_limit' ? 'access limit reached' : 'share expired' }, 410);
       if (!shareNeedsPassword(share)) return jsonResponse({ ok: true, url: '/s/' + share.id });
       if (!await verifySharePassword(share, body.password || '', env)) {
+        await recordAuthFailure(env, rl, 900);
         return jsonResponse({ ok: false, error: 'password incorrect' }, 403);
       }
+      await clearAuthRateLimit(env, rl);
       const updatedShare = await consumeShareAccess(env, share);
       const token = await generateShareAccessToken(updatedShare, env);
       return new Response(JSON.stringify({ ok: true, url: '/s/' + updatedShare.id }), {
@@ -7895,9 +7406,10 @@ export default {
     const authed = await isAuthenticated(request, env);
     if (!authed) {
       if (path.startsWith('/api/')) {
-        // Allow public download from shared folder
+        // Allow public download from shared folder (strictly normalized path)
         if (path === '/api/download') {
-          const filePath = url.searchParams.get('path') || '';
+          let filePath = '';
+          try { filePath = assertVirtualPath(url.searchParams.get('path') || ''); } catch (_) { filePath = ''; }
           if (filePath.startsWith(SHARED_PREFIX + '/')) {
             return storedVirtualFileResponse(request, R2, filePath, env, {
               filename: virtualPathName(filePath),
@@ -7916,20 +7428,6 @@ export default {
       return csrfErrorResponse();
     }
 
-    if (path === '/api/ui-settings' && request.method === 'GET') {
-      const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
-      const validThemes = ['mist', 'twilight', 'midnight'];
-      const cardOpacity = Number.isFinite(Number(settings.cardOpacity)) ? Math.min(100, Math.max(20, Math.round(Number(settings.cardOpacity)))) : 92;
-      const bgVeil = Number.isFinite(Number(settings.bgVeil)) ? Math.min(85, Math.max(0, Math.round(Number(settings.bgVeil)))) : 0;
-      return jsonResponse({
-        theme: validThemes.includes(settings.theme) ? settings.theme : 'mist',
-        cardOpacity,
-        bgVeil,
-        driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
-        updatedAt: settings.updatedAt || ''
-      });
-    }
-
     if (path === '/api/ui-settings' && request.method === 'PUT') {
       const body = await request.json().catch(() => ({}));
       const current = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
@@ -7943,19 +7441,6 @@ export default {
         : (Number.isFinite(Number(current.bgVeil)) ? current.bgVeil : 0);
       await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, theme, cardOpacity, bgVeil, updatedAt: new Date().toISOString() });
       return jsonResponse({ ok: true, theme, cardOpacity, bgVeil });
-    }
-
-    if (path === '/api/ui-background' && request.method === 'GET') {
-      const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
-      if (!settings.driveBackground) return new Response('Not found', { status: 404 });
-      const obj = await R2.get(UI_DRIVE_BG_R2_KEY);
-      if (!obj) return new Response('Not found', { status: 404 });
-      return new Response(obj.body, {
-        headers: {
-          'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg',
-          'Cache-Control': 'private, max-age=31536000, immutable'
-        }
-      });
     }
 
     if (path === '/api/ui-background' && request.method === 'PUT') {
@@ -8153,6 +7638,26 @@ export default {
       const prefix = url.searchParams.get('path') || '';
       const { folders, files } = await listDirectory(env, prefix);
       return Response.json({ folders, files });
+    }
+
+    if (path === '/api/search' && request.method === 'GET') {
+      const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+      if (!q) return Response.json({ files: [] });
+      const all = await listAllFileEntries(env, '');
+      const matched = [];
+      for (const entry of all) {
+        const name = virtualPathName(entry.path || '');
+        if ((entry.path || '').toLowerCase().includes(q) || name.toLowerCase().includes(q)) {
+          matched.push({
+            path: entry.path,
+            name,
+            size: Number(entry.size) || 0,
+            uploaded: entry.uploaded || ''
+          });
+          if (matched.length >= 100) break;
+        }
+      }
+      return Response.json({ files: matched, query: q });
     }
 
         // Storage usage (for capacity display)
@@ -8688,8 +8193,4 @@ export default {
     }
 
     return new Response('Not Found', { status: 404 });
-    } catch (err) {
-      return workerErrorResponse(request, err);
-    }
-  }
-};
+}
