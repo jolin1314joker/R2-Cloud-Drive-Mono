@@ -7103,7 +7103,7 @@ function withSecurityHeaders(response) {
 async function constantTimePasswordEqual(input, expected) {
   if (typeof input !== 'string' || typeof expected !== 'string') return false;
   const [a, b] = await Promise.all([sha256Hex('pwd:' + input), sha256Hex('pwd:' + expected)]);
-  return timingSafeEqual(a, b);
+  return constantTimeEqual(a, b);
 }
 
 function getClientIp(request) {
