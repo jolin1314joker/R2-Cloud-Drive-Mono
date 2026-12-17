@@ -170,6 +170,15 @@ function renderHTML(content, title = 'R2 云盘') {
       h.setAttribute('data-theme', 'dark');
       if (m) m.content = 'light dark';
     }
+    var co = parseInt(localStorage.getItem('uiCardOpacity'), 10);
+    if (!isNaN(co) && co >= 20 && co <= 100) {
+      h.style.setProperty('--ui-card-alpha', (co / 100).toFixed(2));
+      h.style.setProperty('--ui-card-blur', co < 96 ? '12px' : '0px');
+    }
+    var bv = parseInt(localStorage.getItem('uiBgVeil'), 10);
+    if (!isNaN(bv) && bv >= 0 && bv <= 85) {
+      h.style.setProperty('--bg-veil-alpha', (bv / 100).toFixed(2));
+    }
   } catch (e) {}
 })();
 </script>
@@ -206,8 +215,15 @@ function renderHTML(content, title = 'R2 云盘') {
     --text-sky-primary: #FFFFFF;
     --text-sky-secondary: rgba(255, 255, 255, 0.82);
 
-    --surface-card: #FFFFFF;
-    --surface-card-soft: rgba(255, 255, 255, 0.92);
+    --card-rgb: 255, 255, 255;
+    --veil-rgb: 242, 244, 248;
+    --ui-card-alpha: 0.92;
+    --ui-card-blur: 0px;
+    --bg-veil-alpha: 0;
+
+    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));
+    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));
+    --surface-modal: #FFFFFF;
     --surface-acrylic: rgba(255, 255, 255, 0.76);
     --surface-subtle: #F4F6FA;
     --surface-hover: rgba(15, 23, 42, 0.045);
@@ -295,8 +311,12 @@ function renderHTML(content, title = 'R2 云盘') {
     --text-sky-primary: #F5F7FF;
     --text-sky-secondary: #7F91BD;
 
-    --surface-card: #111625;
-    --surface-card-soft: rgba(19, 25, 42, 0.92);
+    --card-rgb: 17, 22, 37;
+    --veil-rgb: 7, 9, 16;
+
+    --surface-card: rgba(var(--card-rgb), var(--ui-card-alpha));
+    --surface-card-soft: rgba(var(--card-rgb), var(--ui-card-alpha));
+    --surface-modal: #111625;
     --surface-acrylic: rgba(22, 29, 48, 0.78);
     --surface-subtle: #171E31;
     --surface-hover: rgba(243, 246, 252, 0.06);
@@ -372,12 +392,12 @@ function renderHTML(content, title = 'R2 云盘') {
   }
   body.has-custom-bg::before {
     background:
-      linear-gradient(180deg, rgba(15, 23, 42, 0.32) 0%, rgba(242, 244, 248, 0.56) 45%, rgba(242, 244, 248, 0.82) 100%),
+      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),
       var(--drive-bg-image) center / cover no-repeat;
   }
   html[data-theme="dark"] body.has-custom-bg::before {
     background:
-      linear-gradient(180deg, rgba(7, 9, 16, 0.42) 0%, rgba(7, 9, 16, 0.68) 45%, rgba(7, 9, 16, 0.88) 100%),
+      linear-gradient(180deg, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 0%, rgba(var(--veil-rgb), var(--bg-veil-alpha)) 100%),
       var(--drive-bg-image) center / cover no-repeat;
   }
 
@@ -538,6 +558,8 @@ function renderHTML(content, title = 'R2 云盘') {
     flex-shrink: 0;
     min-width: 0;
     background: var(--surface-card-soft);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -613,6 +635,8 @@ function renderHTML(content, title = 'R2 云盘') {
     flex-wrap: wrap;
     padding: 10px 16px;
     background: var(--surface-card-soft);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: 18px;
     box-shadow: var(--shadow-card);
@@ -753,6 +777,8 @@ function renderHTML(content, title = 'R2 云盘') {
     align-items: center;
     gap: 4px;
     background: var(--surface-card);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: 18px;
     padding: 6px 10px;
@@ -838,6 +864,8 @@ function renderHTML(content, title = 'R2 云盘') {
   }
   .file-card {
     background: var(--surface-card);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-card);
     padding: 18px;
@@ -964,6 +992,8 @@ function renderHTML(content, title = 'R2 云盘') {
   /* ── 文件列表视图（独立 22px 圆角卡片容器） ── */
   #fileList {
     background: var(--surface-card);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -1027,6 +1057,8 @@ function renderHTML(content, title = 'R2 云盘') {
     padding: 64px 24px;
     gap: 12px;
     background: var(--surface-card);
+    backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--ui-card-blur)) saturate(135%);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -1055,7 +1087,7 @@ function renderHTML(content, title = 'R2 云盘') {
   }
   .modal-overlay.open { opacity: 1; pointer-events: all; }
   .modal {
-    background: var(--surface-card);
+    background: var(--surface-modal);
     border: 1px solid var(--border-card);
     border-radius: 24px;
     width: 100%;
@@ -1201,7 +1233,7 @@ function renderHTML(content, title = 'R2 云盘') {
   }
   .preview-overlay.open { opacity: 1; pointer-events: all; }
   .preview-modal {
-    background: var(--surface-card);
+    background: var(--surface-modal);
     border: 1px solid var(--border-card);
     border-radius: 24px;
     width: min(1100px, 96vw);
@@ -1634,6 +1666,38 @@ function renderHTML(content, title = 'R2 云盘') {
     font-size: 13px;
   }
   .settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .settings-sliders {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 8px; }
+  .slider-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .slider-row-head .field-label { margin-bottom: 0; }
+  .slider-val {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-pill);
+    padding: 2px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono-range {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--accent-mono);
+    cursor: pointer;
+  }
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -3842,18 +3906,72 @@ function applyUiTheme(theme) {
   const value = normalizeMonoTheme(theme);
   applyMonoTheme(value, true);
 }
+function clampInt(val, min, max, fallback) {
+  const n = parseInt(val, 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+function applyUiAppearance(cardOpacity, bgVeil, persist = true) {
+  const co = clampInt(cardOpacity, 20, 100, 92);
+  const bv = clampInt(bgVeil, 0, 85, 0);
+  const h = document.documentElement;
+  h.style.setProperty('--ui-card-alpha', (co / 100).toFixed(2));
+  h.style.setProperty('--ui-card-blur', co < 96 ? '12px' : '0px');
+  h.style.setProperty('--bg-veil-alpha', (bv / 100).toFixed(2));
+  if (persist) {
+    try {
+      localStorage.setItem('uiCardOpacity', String(co));
+      localStorage.setItem('uiBgVeil', String(bv));
+    } catch (_) {}
+  }
+  const coSlider = document.getElementById('cardOpacitySlider');
+  const coVal = document.getElementById('cardOpacityValue');
+  if (coSlider) coSlider.value = String(co);
+  if (coVal) coVal.textContent = co + '%';
+  const bvSlider = document.getElementById('bgVeilSlider');
+  const bvVal = document.getElementById('bgVeilValue');
+  if (bvSlider) bvSlider.value = String(bv);
+  if (bvVal) bvVal.textContent = bv === 0 ? '0%（原图）' : bv + '%';
+}
+function getUiAppearanceState() {
+  return {
+    cardOpacity: clampInt(document.getElementById('cardOpacitySlider')?.value ?? localStorage.getItem('uiCardOpacity'), 20, 100, 92),
+    bgVeil: clampInt(document.getElementById('bgVeilSlider')?.value ?? localStorage.getItem('uiBgVeil'), 0, 85, 0)
+  };
+}
+function handleAppearanceInput() {
+  const { cardOpacity, bgVeil } = getUiAppearanceState();
+  applyUiAppearance(cardOpacity, bgVeil, true);
+}
+async function saveUiAppearance() {
+  const { cardOpacity, bgVeil } = getUiAppearanceState();
+  applyUiAppearance(cardOpacity, bgVeil, true);
+  try {
+    await fetch('/api/ui-settings', {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ theme: getCurrentMonoTheme(), cardOpacity, bgVeil })
+    });
+    showSnackbar('透明度设置已保存');
+  } catch (_) { showSnackbar('透明度已本地生效，服务器保存失败'); }
+}
+async function resetUiAppearance() {
+  applyUiAppearance(92, 0, true);
+  await saveUiAppearance();
+}
 function openSettings() {
   document.getElementById('settingsModal')?.classList.add('open');
   const select = document.getElementById('uiThemeSelect');
   if (select) select.value = getCurrentMonoTheme();
+  applyUiAppearance(localStorage.getItem('uiCardOpacity'), localStorage.getItem('uiBgVeil'), false);
   refreshBgPreview();
 }
 function closeSettings() { document.getElementById('settingsModal')?.classList.remove('open'); }
 async function saveUiTheme(theme) {
   const mode = normalizeMonoTheme(theme);
+  const { cardOpacity, bgVeil } = getUiAppearanceState();
   animateThemeRipple(null, mode, () => applyMonoTheme(mode, true));
   try {
-    await fetch('/api/ui-settings', { method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ theme: mode }) });
+    await fetch('/api/ui-settings', { method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ theme: mode, cardOpacity, bgVeil }) });
     showSnackbar('已切换至 ' + MONO_THEME_META[mode].label);
   } catch (_) { showSnackbar('主题已本地切换，服务器保存失败'); }
 }
@@ -3915,6 +4033,15 @@ async function loadUiSettings() {
     const data = await res.json();
     if (data.theme && ['mist', 'twilight', 'midnight'].includes(data.theme) && !localStorage.getItem('monoTheme')) {
       applyMonoTheme(data.theme, false);
+    }
+    if (typeof data.cardOpacity === 'number' || typeof data.bgVeil === 'number') {
+      const localCo = localStorage.getItem('uiCardOpacity');
+      const localBv = localStorage.getItem('uiBgVeil');
+      applyUiAppearance(
+        localCo !== null ? localCo : data.cardOpacity,
+        localBv !== null ? localBv : data.bgVeil,
+        false
+      );
     }
     if (data.driveBackgroundUrl) await applyCachedDriveBackground(data.driveBackgroundUrl + (data.driveBackgroundUrl.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(data.updatedAt || '1'));
     else await applyCachedDriveBackground('');
@@ -5036,6 +5163,29 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
         <button class="btn-outlined" onclick="clearDriveBackground()"><span class="material-icons-round">hide_image</span> 清除壁纸</button>
       </div>
       <div class="share-hint">图片会保存到当前 R2 桶，最大 8MB。建议使用 16:9 横图。</div>
+      <div class="settings-sliders">
+        <div class="slider-row">
+          <div class="slider-row-head">
+            <label class="field-label" for="cardOpacitySlider">组件不透明度</label>
+            <span class="slider-val" id="cardOpacityValue">92%</span>
+          </div>
+          <input class="mono-range" id="cardOpacitySlider" type="range" min="20" max="100" step="1" value="92"
+            oninput="handleAppearanceInput()" onchange="saveUiAppearance()">
+          <div class="share-hint" style="margin-top:0">调低可让侧边栏与文件卡片呈现轻亚克力通透效果，清晰透出自定义壁纸。</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-row-head">
+            <label class="field-label" for="bgVeilSlider">壁纸遮罩浓度</label>
+            <span class="slider-val" id="bgVeilValue">0%（原图）</span>
+          </div>
+          <input class="mono-range" id="bgVeilSlider" type="range" min="0" max="85" step="1" value="0"
+            oninput="handleAppearanceInput()" onchange="saveUiAppearance()">
+          <div class="share-hint" style="margin-top:0">0% 为 100% 原始壁纸色彩；调高可柔化背景以增强前景文字对比度。</div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn-outlined" onclick="resetUiAppearance()"><span class="material-icons-round">restart_alt</span> 恢复默认透明度</button>
+        </div>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn-outlined" onclick="closeSettings()">关闭</button>
@@ -7717,8 +7867,12 @@ export default {
     if (path === '/api/ui-settings' && request.method === 'GET') {
       const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       const validThemes = ['mist', 'twilight', 'midnight'];
+      const cardOpacity = Number.isFinite(Number(settings.cardOpacity)) ? Math.min(100, Math.max(20, Math.round(Number(settings.cardOpacity)))) : 92;
+      const bgVeil = Number.isFinite(Number(settings.bgVeil)) ? Math.min(85, Math.max(0, Math.round(Number(settings.bgVeil)))) : 0;
       return jsonResponse({
         theme: validThemes.includes(settings.theme) ? settings.theme : 'mist',
+        cardOpacity,
+        bgVeil,
         driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
         updatedAt: settings.updatedAt || ''
       });
@@ -7765,8 +7919,12 @@ export default {
     if (path === '/api/ui-settings' && request.method === 'GET') {
       const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       const validThemes = ['mist', 'twilight', 'midnight'];
+      const cardOpacity = Number.isFinite(Number(settings.cardOpacity)) ? Math.min(100, Math.max(20, Math.round(Number(settings.cardOpacity)))) : 92;
+      const bgVeil = Number.isFinite(Number(settings.bgVeil)) ? Math.min(85, Math.max(0, Math.round(Number(settings.bgVeil)))) : 0;
       return jsonResponse({
         theme: validThemes.includes(settings.theme) ? settings.theme : 'mist',
+        cardOpacity,
+        bgVeil,
         driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
         updatedAt: settings.updatedAt || ''
       });
@@ -7776,9 +7934,15 @@ export default {
       const body = await request.json().catch(() => ({}));
       const current = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       const validThemes = ['mist', 'twilight', 'midnight'];
-      const theme = validThemes.includes(body.theme) ? body.theme : 'mist';
-      await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, theme, updatedAt: new Date().toISOString() });
-      return jsonResponse({ ok: true, theme });
+      const theme = validThemes.includes(body.theme) ? body.theme : (validThemes.includes(current.theme) ? current.theme : 'mist');
+      const cardOpacity = body.cardOpacity !== undefined && Number.isFinite(Number(body.cardOpacity))
+        ? Math.min(100, Math.max(20, Math.round(Number(body.cardOpacity))))
+        : (Number.isFinite(Number(current.cardOpacity)) ? current.cardOpacity : 92);
+      const bgVeil = body.bgVeil !== undefined && Number.isFinite(Number(body.bgVeil))
+        ? Math.min(85, Math.max(0, Math.round(Number(body.bgVeil))))
+        : (Number.isFinite(Number(current.bgVeil)) ? current.bgVeil : 0);
+      await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, theme, cardOpacity, bgVeil, updatedAt: new Date().toISOString() });
+      return jsonResponse({ ok: true, theme, cardOpacity, bgVeil });
     }
 
     if (path === '/api/ui-background' && request.method === 'GET') {
