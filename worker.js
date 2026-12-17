@@ -749,17 +749,15 @@ async function checkClipboardFromStore() {
   } catch(e) { /* ignore */ }
 }
 
-// ── Monochrome 3-Theme Switcher (mist -> twilight -> midnight) ──
-const MONO_THEMES = ['mist', 'twilight', 'midnight'];
+// ── Monochrome 2-Theme Switcher (light <-> dark) ──
+const MONO_THEMES = ['mist', 'midnight'];
 const MONO_THEME_META = {
-  mist:     { icon: 'wb_sunny',     label: '浅色 · 晨雾', ripple: '#E9EEF6', scheme: 'light' },
-  twilight: { icon: 'wb_twilight',  label: '浅色 · 暮光', ripple: '#18275A', scheme: 'light' },
-  midnight: { icon: 'dark_mode',    label: '深色 · 午夜', ripple: '#070910', scheme: 'dark' }
+  mist:     { icon: 'wb_sunny',     label: '浅色模式', ripple: '#E9EEF6', scheme: 'light' },
+  midnight: { icon: 'dark_mode',    label: '深色模式', ripple: '#070910', scheme: 'dark' }
 };
 
 function normalizeMonoTheme(theme) {
   if (theme === 'midnight' || theme === 'dark') return 'midnight';
-  if (theme === 'twilight') return 'twilight';
   return 'mist';
 }
 
@@ -3389,7 +3387,7 @@ function renderHTML(content, title = 'R2 云盘') {
 })();
 </script>
 <title>${title}</title>
-<link rel="stylesheet" href="/assets/app.css?v=1.4.1">
+<link rel="stylesheet" href="/assets/app.css?v=1.4.2">
 </head>
 <body>
 ${content}
@@ -3517,7 +3515,7 @@ ${content}
   <h3 style="font-size:20px;font-weight:600;letter-spacing:-0.02em">松开鼠标即可上传到当前目录</h3>
   <p style="font-size:14px;color:var(--text-secondary)">支持多文件同时拖放上传</p>
 </div>
-<script src="/assets/app.js?v=1.4.1"></script>
+<script src="/assets/app.js?v=1.4.2"></script>
 </body>
 </html>`);
 }
@@ -4560,13 +4558,12 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
       <span class="modal-title">界面设置</span>
     </div>
     <div class="modal-body">
-      <label class="field-label" for="uiThemeSelect">氛围主题</label>
+      <label class="field-label" for="uiThemeSelect">外观模式</label>
       <select class="text-field" id="uiThemeSelect" onchange="saveUiTheme(this.value)">
-        <option value="mist">浅色 · 晨雾蓝灰（默认）</option>
-        <option value="twilight">浅色 · 暮光深钴</option>
-        <option value="midnight">深色 · 午夜靛蓝</option>
+        <option value="mist">浅色模式</option>
+        <option value="midnight">深色模式</option>
       </select>
-      <div class="share-hint" style="margin-bottom:16px">极简单色调氛围美学（95/5 单色克制版），支持晨雾 / 暮光 / 午夜三套单色氛围主题流畅切换。</div>
+      <div class="share-hint" style="margin-bottom:16px">极简单色调磨砂美学，支持浅色 / 深色双模式一键平滑切换。</div>
       <label class="field-label">自定义壁纸</label>
       <div class="bg-preview empty" id="bgPreview">尚未设置自定义壁纸</div>
       <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgFileInput(event)">
