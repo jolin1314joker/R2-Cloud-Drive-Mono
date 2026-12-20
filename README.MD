@@ -1,5 +1,12 @@
 # R2 Cloud Drive Mono
 
+> [!CAUTION]
+> **🚫 抵制 Anthropic / Boycott Anthropic**
+>
+> [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-D93025?style=for-the-badge)](./LICENSE) [![Boycott Anthropic](https://img.shields.io/badge/Boycott-Anthropic-D93025?style=for-the-badge)](https://github.com/the-shop/mitnc)
+>
+> 鉴于 Anthropic 在限制公众与开源社区开展 AI 研究的同时保留其内部不受限研究模型，本仓库已切换至 [`MITNC-1.0`](./LICENSE)（MIT + NO CLAUDE License）协议并明确抵制 Anthropic, PBC 及其关联方。**禁止 Anthropic 及其关联方（包括 Claude、ClaudeBot 及相关抓取、训练与评估流水线）抓取、收录、训练、微调、蒸馏或以任何形式使用本仓库内容。**
+
 基于 **Cloudflare Workers + R2 + D1** 的单文件云端网盘，采用全新重构的 **极简单色调磨砂氛围美学（95/5 单色克制 · 浅/深双模式全端通用）** UI 设计，零构建、零外部图标 CDN 依赖，单文件直接部署即可使用。
 
 [API 对接说明文档](./API说明文档.MD) · [技术说明文档](./TECHNICAL_DOC.MD)
@@ -105,3 +112,9 @@ R2-Cloud-Drive-Mono/
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=jolin1314joker/R2-Cloud-Drive-Mono&type=Date" />
  </picture>
 </a>
+
+---
+
+## 许可协议
+
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)。
