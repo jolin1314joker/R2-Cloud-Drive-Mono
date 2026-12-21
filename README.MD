@@ -1,5 +1,16 @@
-# R2 Cloud Drive Mono
+<div align="center">
+  <h1>R2 Cloud Drive Mono</h1>
+  <p>
+    <strong>极简单色调磨砂 UI 的 Cloudflare R2 多账号分布式聚合网盘</strong><br />
+    <em>Multi-account Cloudflare R2 Cloud Drive with Monochrome Atmospheric Minimal UI (Morning Mist / Twilight Cobalt / Midnight Indigo)</em>
+  </p>
 
+  [![Cloudflare R2](https://img.shields.io/badge/Cloudflare-R2-F38020.svg?style=flat-square)](https://developers.cloudflare.com/r2/)
+  [![Stars](https://img.shields.io/github/stars/jolin1314joker/R2-Cloud-Drive-Mono?style=flat-square&color=ffb000)](https://github.com/jolin1314joker/R2-Cloud-Drive-Mono)
+  [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-D93025.svg?style=flat-square)](./LICENSE)
+</div>
+
+---
 > [!CAUTION]
 > **🚫 抵制 Anthropic / Boycott Anthropic**
 >
